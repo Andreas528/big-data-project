@@ -1,8 +1,10 @@
 import time
 
 from confluent_kafka import Consumer
-from config import config, topic
-from avro_deserializer import decode
+
+from Kafka.config import config, topic
+from Kafka.avro_deserializer import decode
+from Kafka.store import save
 
 consumer = Consumer(config)
 consumer.subscribe([topic])
@@ -25,7 +27,14 @@ def message_processing():
 
 
 def process_message(message):
-    print(decode(message))
+    data = decode(message)
+    if data is None:
+        return
+    if message.key() is None:
+        return
+
+    key = message.key().decode("utf-8")
+    save(key, data)
 
 def run():
     try:
@@ -33,6 +42,3 @@ def run():
             message_processing()
     finally:
         consumer.close()
-
-if __name__ == "__main__":
-    run()
