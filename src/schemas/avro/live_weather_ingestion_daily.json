@@ -1,0 +1,13 @@
+{
+  "type": "record",
+  "name": "live_weather_ingestion_daily",
+  "fields" : [
+    {"name": "latitude", "type": "float"},
+    {"name": "longitude", "type": "float"},
+    {"name": "timezone", "type": "string"},
+    {"name": "date", "type": "string"},
+    {"name": "precipitation_sum", "type": "float"},
+    {"name": "precipitation_hours", "type": "int"},
+    {"name": "temperature_mean", "type": "float"}
+  ]
+}
