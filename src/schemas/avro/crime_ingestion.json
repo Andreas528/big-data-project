@@ -1,13 +1,56 @@
 {
   "type": "record",
   "name": "crime_ingestion",
-  "fields" : [
-    {"name": "latitude", "type": "float"},
-    {"name": "longitude", "type": "float"},
-    {"name": "date", "type": "string"},
-    {"name": "timestamp", "type": "string"},
-    {"name": "level_of_offense", "type": "enum", "symbols": ["FELONY", "MISDEMEANOR", "VIOLATION"]},
-    {"name": "precinct", "type": "int"},
-    {"name": "borough", "type": "enum", "symbols": ["MANHATTAN", "BROOKLYN", "STATEN ISLAND", "QUEENS", "THE BRONX"]}
+  "fields": [
+    {
+      "name": "latitude",
+      "type": "float"
+    },
+    {
+      "name": "longitude",
+      "type": "float"
+    },
+    {
+      "name": "date",
+      "type": "string"
+    },
+    {
+      "name": "timestamp",
+      "type": "string"
+    },
+    {
+      "name": "level_of_offense",
+      "type": {
+        "type": "enum",
+        "name": "LevelOfOffense",
+        "symbols": [
+          "UNKNOWN",
+          "FELONY",
+          "MISDEMEANOR",
+          "VIOLATION"
+        ]
+      },
+      "default": "UNKNOWN"
+    },
+    {
+      "name": "precinct",
+      "type": "int"
+    },
+    {
+      "name": "borough",
+      "type": {
+        "type": "enum",
+        "name": "Borough",
+        "symbols": [
+          "UNKNOWN",
+          "MANHATTAN",
+          "BROOKLYN",
+          "STATEN_ISLAND",
+          "QUEENS",
+          "BRONX"
+        ]
+      },
+      "default": "UNKNOWN"
+    }
   ]
 }
