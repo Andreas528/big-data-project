@@ -1,9 +1,10 @@
 import threading
 from contextlib import asynccontextmanager
-from fastapi import FastAPI
+from fastapi import FastAPI, HTTPException
 
 from Kafka.consumer import run
 from Kafka.store import latest
+
 
 
 @asynccontextmanager
@@ -14,6 +15,13 @@ async def lifespan(app):
 
 app = FastAPI(lifespan=lifespan)
 
-@app.get("/latest")
-def get_latest():
-    return latest
+@app.get("/api/forecast")
+def get_forecast():
+    forecast = latest.get("forecast")
+    if forecast is None:
+        raise HTTPException(status_code=503, detail="Forecast not available yet")
+    return forecast
+
+@app.get("/api/debug")
+def debug():
+    return {"keys": list(latest.keys())}
