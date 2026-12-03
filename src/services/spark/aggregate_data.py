@@ -11,7 +11,7 @@ crime_counts = (
 
 weather_hourly = (
     weather
-    .groupBy("precinct", "hour")
+    .groupBy("borough", "hour")
     .agg(
         F.avg("temperature").alias("temperature"),
         F.avg("humidity").alias("humidity"),
@@ -24,7 +24,7 @@ weather_hourly = (
 
 training_data = (
     complete_precinct_hour_grid
-    .join(weather_hourly, ["precinct", "hour"], "left")
-    .join(crime_counts, ["precinct", "hour"], "left")
+    .join(weather_hourly, ["borough", "hour"], "left")
+    .join(crime_counts, ["borough", "hour"], "left")
     .fillna({"crime_count": 0})
 )
