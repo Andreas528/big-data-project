@@ -4,7 +4,7 @@
   "fields" : [
     {"name": "latitude", "type": "float"},
     {"name": "longitude", "type": "float"},
-    {"name": "borough", "type": "enum", "symbols": ["MANHATTAN", "BROOKLYN", "STATEN ISLAND", "QUEENS", "THE BRONX"]},
+    {"name": "borough", "type": "enum", "symbols": ["MANHATTAN", "BROOKLYN", "STATEN_ISLAND", "QUEENS", "BRONX"]},
     {"name": "timezone", "type": "string"},
     {"name": "date", "type": "string"},
     {"name": "timestamp", "type": "string"},
