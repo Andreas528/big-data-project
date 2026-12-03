@@ -1,6 +1,6 @@
 {
   "type": "record",
-  "name": "weather_ingestion_daily",
+  "name": "crime_ingestion",
   "fields" : [
     {"name": "latitude", "type": "float"},
     {"name": "longitude", "type": "float"},
