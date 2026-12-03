@@ -1,9 +1,10 @@
 {
   "type": "record",
-  "name": "weather_ingestion_hourly",
+  "name": "weather_ingestion",
   "fields" : [
     {"name": "latitude", "type": "float"},
     {"name": "longitude", "type": "float"},
+    {"name": "borough", "type": "enum", "symbols": ["MANHATTAN", "BROOKLYN", "STATEN_ISLAND", "QUEENS", "BRONX"]},
     {"name": "timezone", "type": "string"},
     {"name": "date", "type": "string"},
     {"name": "timestamp", "type": "string"},
@@ -12,11 +13,8 @@
     {"name": "precipitation", "type": "float"},
     {"name": "wind_gusts", "type": "float"},
     {"name": "rain", "type": "float"},
-    {"name": "snowfall_height", "type": ""}, //
     {"name": "snowfall", "type": "float"},
-    {"name": "freezing_level_height", "type": ""}, //
     {"name": "wind_speed", "type": "float"},
-    {"name": "visibility", "type": "int"},
-    {"name": "is_day", "type": "boolean"}
+    {"name": "visibility", "type": "int"}
   ]
 }
