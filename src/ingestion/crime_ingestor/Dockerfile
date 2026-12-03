@@ -21,5 +21,6 @@ ENV SCHEMA_PATH=/app/schemas/avro/crime_ingestion.json
 ENV CSV_PATH=/app/data/NYPD_Complaint_Data.csv
 ENV TOPIC="crime"
 ENV KAFKA_SERVER="kafka:9092"
+ENV SCHEMA_REGISTRY_URL="kafka-schema-registry:8081"
 
 CMD ["python", "-u", "crime_producer.py"]

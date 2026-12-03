@@ -1,5 +1,5 @@
 NOTE: The commands are made to be run from the command root.
-NOTE: The data has not been added to Git but the path points to the crime_ingestor folder
+NOTE: The CSV-file has not been added to Git but the path for it points to the crime_ingestor folder
 NOTE: The image has to pushed and made public on Docker Hub
 
 Build image, tag it and push it to Docker Hub. Remember to make it public
@@ -11,7 +11,7 @@ Apply the job to the cluster
 kubectl apply -f src\ingestion\crime_ingestor\crime-ingestor-job.yaml
 
 Delete the job to the cluster
-kubectl apply -f src\ingestion\crime_ingestor\crime-ingestor-job.yaml
+kubectl delete -f src\ingestion\crime_ingestor\crime-ingestor-job.yaml
 
 Get logs from the Job
 kubectl logs -f job\crime-ingestor

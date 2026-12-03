@@ -1,2 +1,2 @@
-kafka-python==3.0.13
+confluent-kafka==2.16.2
 avro==1.12.2
