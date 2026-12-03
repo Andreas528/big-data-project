@@ -8,7 +8,7 @@
 # so changing them means building the image again (pass them as --build-arg).
 
 # ---- Stage 1: build the static files with Node.js ----
-FROM node:24-slim AS build
+FROM --platform=$BUILDPLATFORM node:24-slim AS build
 WORKDIR /app
 
 # Install dependencies first: Docker caches this step until package*.json change.
