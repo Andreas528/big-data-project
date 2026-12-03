@@ -2,25 +2,11 @@
   "type": "record",
   "name": "crime_ingestion",
   "fields": [
-    {
-      "name": "latitude",
-      "type": "float"
-    },
-    {
-      "name": "longitude",
-      "type": "float"
-    },
-    {
-      "name": "date",
-      "type": "string"
-    },
-    {
-      "name": "timestamp",
-      "type": "string"
-    },
-    {
-      "name": "level_of_offense",
-      "type": {
+    {"name": "latitude", "type": "float"},
+    {"name": "longitude", "type": "float"},
+    {"name": "date", "type": "string"},
+    {"name": "timestamp", "type": "string"},
+    {"name": "level_of_offense", "type": {
         "type": "enum",
         "name": "LevelOfOffense",
         "symbols": [
@@ -32,13 +18,8 @@
       },
       "default": "UNKNOWN"
     },
-    {
-      "name": "precinct",
-      "type": "int"
-    },
-    {
-      "name": "borough",
-      "type": {
+    {"name": "precinct", "type": "int"},
+    {"name": "borough", "type": {
         "type": "enum",
         "name": "Borough",
         "symbols": [
