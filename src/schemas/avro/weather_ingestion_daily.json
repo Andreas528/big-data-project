@@ -1,6 +1,6 @@
 {
   "type": "record",
-  "name": "live_weather_ingestion_daily",
+  "name": "weather_ingestion_daily",
   "fields" : [
     {"name": "latitude", "type": "float"},
     {"name": "longitude", "type": "float"},

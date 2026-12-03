@@ -1,10 +1,11 @@
 {
   "type": "record",
-  "name": "live_weather_ingestion_hourly",
+  "name": "weather_ingestion_hourly",
   "fields" : [
     {"name": "latitude", "type": "float"},
     {"name": "longitude", "type": "float"},
     {"name": "timezone", "type": "string"},
+    {"name": "date", "type": "string"},
     {"name": "timestamp", "type": "string"},
     {"name": "temperature", "type": "float"},
     {"name": "humidity", "type": "int"},
