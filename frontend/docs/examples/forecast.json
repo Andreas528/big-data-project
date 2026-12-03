@@ -1,0 +1,3304 @@
+{
+  "generatedAt": "2026-12-02T17:55:00.000Z",
+  "modelVersion": "gbt-2026-11-28",
+  "liveWeather": {
+    "observedAt": "2026-12-02T17:45:00.000Z",
+    "location": "Brooklyn (40.65, -73.95)",
+    "temperature": 7.7,
+    "apparentTemperature": 6.3,
+    "relativeHumidity": 72,
+    "precipitation": 0,
+    "windSpeed": 17,
+    "windGusts": 27,
+    "visibility": 24000,
+    "isDay": true,
+    "weatherCode": 3,
+    "impact": {
+      "percent": 2.8,
+      "drivers": [
+        {
+          "label": "Temperature",
+          "percent": 2.8
+        }
+      ]
+    }
+  },
+  "days": [
+    {
+      "date": "2026-12-02",
+      "weather": {
+        "tempMin": 0,
+        "tempMax": 7,
+        "precipitationSum": 2.2,
+        "precipitationHours": 11,
+        "snowfallSum": 0,
+        "windSpeedMax": 35,
+        "weatherCode": 61
+      },
+      "areas": [
+        {
+          "precinct": 1,
+          "borough": "MANHATTAN",
+          "predicted": {
+            "felony": 3.24,
+            "misdemeanor": 5.55,
+            "violation": 1.47
+          },
+          "usual": {
+            "felony": 3.26,
+            "misdemeanor": 5.68,
+            "violation": 1.52
+          }
+        },
+        {
+          "precinct": 5,
+          "borough": "MANHATTAN",
+          "predicted": {
+            "felony": 3.02,
+            "misdemeanor": 3.99,
+            "violation": 1.65
+          },
+          "usual": {
+            "felony": 2.96,
+            "misdemeanor": 3.92,
+            "violation": 1.79
+          }
+        },
+        {
+          "precinct": 6,
+          "borough": "MANHATTAN",
+          "predicted": {
+            "felony": 6.71,
+            "misdemeanor": 7.79,
+            "violation": 3.52
+          },
+          "usual": {
+            "felony": 6.71,
+            "misdemeanor": 7.9,
+            "violation": 3.54
+          }
+        },
+        {
+          "precinct": 7,
+          "borough": "MANHATTAN",
+          "predicted": {
+            "felony": 2.48,
+            "misdemeanor": 3.81,
+            "violation": 0.93
+          },
+          "usual": {
+            "felony": 2.55,
+            "misdemeanor": 3.97,
+            "violation": 0.92
+          }
+        },
+        {
+          "precinct": 9,
+          "borough": "MANHATTAN",
+          "predicted": {
+            "felony": 3.87,
+            "misdemeanor": 9.32,
+            "violation": 1.82
+          },
+          "usual": {
+            "felony": 4.1,
+            "misdemeanor": 10.15,
+            "violation": 1.95
+          }
+        },
+        {
+          "precinct": 10,
+          "borough": "MANHATTAN",
+          "predicted": {
+            "felony": 5.72,
+            "misdemeanor": 8.36,
+            "violation": 2.52
+          },
+          "usual": {
+            "felony": 5.78,
+            "misdemeanor": 8.53,
+            "violation": 2.73
+          }
+        },
+        {
+          "precinct": 13,
+          "borough": "MANHATTAN",
+          "predicted": {
+            "felony": 4.83,
+            "misdemeanor": 8.7,
+            "violation": 3.14
+          },
+          "usual": {
+            "felony": 5.16,
+            "misdemeanor": 8.55,
+            "violation": 3.18
+          }
+        },
+        {
+          "precinct": 14,
+          "borough": "MANHATTAN",
+          "predicted": {
+            "felony": 7.02,
+            "misdemeanor": 8.89,
+            "violation": 3.27
+          },
+          "usual": {
+            "felony": 7.15,
+            "misdemeanor": 8.86,
+            "violation": 3.59
+          }
+        },
+        {
+          "precinct": 17,
+          "borough": "MANHATTAN",
+          "predicted": {
+            "felony": 2.96,
+            "misdemeanor": 5.52,
+            "violation": 1.63
+          },
+          "usual": {
+            "felony": 2.9,
+            "misdemeanor": 5.67,
+            "violation": 1.74
+          }
+        },
+        {
+          "precinct": 18,
+          "borough": "MANHATTAN",
+          "predicted": {
+            "felony": 6.29,
+            "misdemeanor": 7.78,
+            "violation": 3.05
+          },
+          "usual": {
+            "felony": 6.36,
+            "misdemeanor": 7.86,
+            "violation": 3.1
+          }
+        },
+        {
+          "precinct": 19,
+          "borough": "MANHATTAN",
+          "predicted": {
+            "felony": 3.04,
+            "misdemeanor": 4.41,
+            "violation": 1.67
+          },
+          "usual": {
+            "felony": 3.17,
+            "misdemeanor": 4.64,
+            "violation": 1.74
+          }
+        },
+        {
+          "precinct": 20,
+          "borough": "MANHATTAN",
+          "predicted": {
+            "felony": 6.31,
+            "misdemeanor": 8.04,
+            "violation": 2.65
+          },
+          "usual": {
+            "felony": 6.47,
+            "misdemeanor": 8.51,
+            "violation": 2.9
+          }
+        },
+        {
+          "precinct": 22,
+          "borough": "MANHATTAN",
+          "predicted": {
+            "felony": 0.5,
+            "misdemeanor": 0.62,
+            "violation": 0.18
+          },
+          "usual": {
+            "felony": 0.51,
+            "misdemeanor": 0.65,
+            "violation": 0.2
+          }
+        },
+        {
+          "precinct": 23,
+          "borough": "MANHATTAN",
+          "predicted": {
+            "felony": 3.79,
+            "misdemeanor": 7.59,
+            "violation": 2.83
+          },
+          "usual": {
+            "felony": 3.73,
+            "misdemeanor": 7.42,
+            "violation": 2.82
+          }
+        },
+        {
+          "precinct": 24,
+          "borough": "MANHATTAN",
+          "predicted": {
+            "felony": 2.64,
+            "misdemeanor": 4.65,
+            "violation": 1.72
+          },
+          "usual": {
+            "felony": 2.82,
+            "misdemeanor": 4.94,
+            "violation": 1.75
+          }
+        },
+        {
+          "precinct": 25,
+          "borough": "MANHATTAN",
+          "predicted": {
+            "felony": 3.78,
+            "misdemeanor": 6.76,
+            "violation": 1.99
+          },
+          "usual": {
+            "felony": 3.75,
+            "misdemeanor": 7.1,
+            "violation": 2.16
+          }
+        },
+        {
+          "precinct": 26,
+          "borough": "MANHATTAN",
+          "predicted": {
+            "felony": 3.29,
+            "misdemeanor": 4.37,
+            "violation": 1.7
+          },
+          "usual": {
+            "felony": 3.19,
+            "misdemeanor": 4.65,
+            "violation": 1.83
+          }
+        },
+        {
+          "precinct": 28,
+          "borough": "MANHATTAN",
+          "predicted": {
+            "felony": 7.53,
+            "misdemeanor": 17.49,
+            "violation": 3.03
+          },
+          "usual": {
+            "felony": 7.15,
+            "misdemeanor": 17.25,
+            "violation": 3.17
+          }
+        },
+        {
+          "precinct": 30,
+          "borough": "MANHATTAN",
+          "predicted": {
+            "felony": 1.86,
+            "misdemeanor": 4.25,
+            "violation": 1.15
+          },
+          "usual": {
+            "felony": 1.88,
+            "misdemeanor": 4.14,
+            "violation": 1.22
+          }
+        },
+        {
+          "precinct": 32,
+          "borough": "MANHATTAN",
+          "predicted": {
+            "felony": 3.65,
+            "misdemeanor": 6.97,
+            "violation": 1.78
+          },
+          "usual": {
+            "felony": 3.55,
+            "misdemeanor": 7.49,
+            "violation": 1.93
+          }
+        },
+        {
+          "precinct": 33,
+          "borough": "MANHATTAN",
+          "predicted": {
+            "felony": 4.29,
+            "misdemeanor": 9.67,
+            "violation": 2.08
+          },
+          "usual": {
+            "felony": 4.26,
+            "misdemeanor": 9.66,
+            "violation": 2.23
+          }
+        },
+        {
+          "precinct": 34,
+          "borough": "MANHATTAN",
+          "predicted": {
+            "felony": 3.81,
+            "misdemeanor": 8.18,
+            "violation": 2.36
+          },
+          "usual": {
+            "felony": 4.01,
+            "misdemeanor": 8.2,
+            "violation": 2.37
+          }
+        },
+        {
+          "precinct": 40,
+          "borough": "BRONX",
+          "predicted": {
+            "felony": 9.58,
+            "misdemeanor": 11.43,
+            "violation": 4.27
+          },
+          "usual": {
+            "felony": 9.85,
+            "misdemeanor": 12.28,
+            "violation": 4.68
+          }
+        },
+        {
+          "precinct": 41,
+          "borough": "BRONX",
+          "predicted": {
+            "felony": 2.45,
+            "misdemeanor": 4.69,
+            "violation": 1.33
+          },
+          "usual": {
+            "felony": 2.48,
+            "misdemeanor": 4.93,
+            "violation": 1.42
+          }
+        },
+        {
+          "precinct": 42,
+          "borough": "BRONX",
+          "predicted": {
+            "felony": 3.21,
+            "misdemeanor": 6.45,
+            "violation": 1.6
+          },
+          "usual": {
+            "felony": 3.3,
+            "misdemeanor": 7.11,
+            "violation": 1.77
+          }
+        },
+        {
+          "precinct": 43,
+          "borough": "BRONX",
+          "predicted": {
+            "felony": 9.23,
+            "misdemeanor": 15.59,
+            "violation": 4.36
+          },
+          "usual": {
+            "felony": 9.15,
+            "misdemeanor": 17.3,
+            "violation": 4.45
+          }
+        },
+        {
+          "precinct": 44,
+          "borough": "BRONX",
+          "predicted": {
+            "felony": 5.75,
+            "misdemeanor": 8.3,
+            "violation": 1.75
+          },
+          "usual": {
+            "felony": 5.73,
+            "misdemeanor": 8.55,
+            "violation": 1.91
+          }
+        },
+        {
+          "precinct": 45,
+          "borough": "BRONX",
+          "predicted": {
+            "felony": 7.25,
+            "misdemeanor": 11.03,
+            "violation": 2.58
+          },
+          "usual": {
+            "felony": 7.37,
+            "misdemeanor": 11.47,
+            "violation": 2.91
+          }
+        },
+        {
+          "precinct": 46,
+          "borough": "BRONX",
+          "predicted": {
+            "felony": 5.12,
+            "misdemeanor": 11.21,
+            "violation": 3.62
+          },
+          "usual": {
+            "felony": 5.45,
+            "misdemeanor": 11.54,
+            "violation": 3.81
+          }
+        },
+        {
+          "precinct": 47,
+          "borough": "BRONX",
+          "predicted": {
+            "felony": 3.8,
+            "misdemeanor": 7.82,
+            "violation": 2.51
+          },
+          "usual": {
+            "felony": 3.93,
+            "misdemeanor": 8.74,
+            "violation": 2.68
+          }
+        },
+        {
+          "precinct": 48,
+          "borough": "BRONX",
+          "predicted": {
+            "felony": 7.24,
+            "misdemeanor": 10.06,
+            "violation": 4
+          },
+          "usual": {
+            "felony": 7.3,
+            "misdemeanor": 10.39,
+            "violation": 4.45
+          }
+        },
+        {
+          "precinct": 49,
+          "borough": "BRONX",
+          "predicted": {
+            "felony": 4.43,
+            "misdemeanor": 7.69,
+            "violation": 2.71
+          },
+          "usual": {
+            "felony": 4.56,
+            "misdemeanor": 7.7,
+            "violation": 2.99
+          }
+        },
+        {
+          "precinct": 50,
+          "borough": "BRONX",
+          "predicted": {
+            "felony": 3.52,
+            "misdemeanor": 4.01,
+            "violation": 1.9
+          },
+          "usual": {
+            "felony": 3.53,
+            "misdemeanor": 4.5,
+            "violation": 2.05
+          }
+        },
+        {
+          "precinct": 52,
+          "borough": "BRONX",
+          "predicted": {
+            "felony": 9.91,
+            "misdemeanor": 15.08,
+            "violation": 3.82
+          },
+          "usual": {
+            "felony": 9.65,
+            "misdemeanor": 16.77,
+            "violation": 4.23
+          }
+        },
+        {
+          "precinct": 60,
+          "borough": "BROOKLYN",
+          "predicted": {
+            "felony": 5.43,
+            "misdemeanor": 7.01,
+            "violation": 2.15
+          },
+          "usual": {
+            "felony": 5.5,
+            "misdemeanor": 7.77,
+            "violation": 2.25
+          }
+        },
+        {
+          "precinct": 61,
+          "borough": "BROOKLYN",
+          "predicted": {
+            "felony": 5.11,
+            "misdemeanor": 9.67,
+            "violation": 2.84
+          },
+          "usual": {
+            "felony": 5.04,
+            "misdemeanor": 10.67,
+            "violation": 3.03
+          }
+        },
+        {
+          "precinct": 62,
+          "borough": "BROOKLYN",
+          "predicted": {
+            "felony": 3.54,
+            "misdemeanor": 7.04,
+            "violation": 2.59
+          },
+          "usual": {
+            "felony": 3.77,
+            "misdemeanor": 7.11,
+            "violation": 2.8
+          }
+        },
+        {
+          "precinct": 63,
+          "borough": "BROOKLYN",
+          "predicted": {
+            "felony": 2.77,
+            "misdemeanor": 4.6,
+            "violation": 1.44
+          },
+          "usual": {
+            "felony": 2.82,
+            "misdemeanor": 5.03,
+            "violation": 1.57
+          }
+        },
+        {
+          "precinct": 66,
+          "borough": "BROOKLYN",
+          "predicted": {
+            "felony": 5.3,
+            "misdemeanor": 7.68,
+            "violation": 2.86
+          },
+          "usual": {
+            "felony": 5.46,
+            "misdemeanor": 8.34,
+            "violation": 2.98
+          }
+        },
+        {
+          "precinct": 67,
+          "borough": "BROOKLYN",
+          "predicted": {
+            "felony": 4.15,
+            "misdemeanor": 6.45,
+            "violation": 2.25
+          },
+          "usual": {
+            "felony": 4.26,
+            "misdemeanor": 6.61,
+            "violation": 2.27
+          }
+        },
+        {
+          "precinct": 68,
+          "borough": "BROOKLYN",
+          "predicted": {
+            "felony": 1.46,
+            "misdemeanor": 3,
+            "violation": 0.79
+          },
+          "usual": {
+            "felony": 1.45,
+            "misdemeanor": 3.3,
+            "violation": 0.83
+          }
+        },
+        {
+          "precinct": 69,
+          "borough": "BROOKLYN",
+          "predicted": {
+            "felony": 4.77,
+            "misdemeanor": 6.62,
+            "violation": 1.94
+          },
+          "usual": {
+            "felony": 4.85,
+            "misdemeanor": 6.87,
+            "violation": 2.06
+          }
+        },
+        {
+          "precinct": 70,
+          "borough": "BROOKLYN",
+          "predicted": {
+            "felony": 5.26,
+            "misdemeanor": 6.66,
+            "violation": 2.01
+          },
+          "usual": {
+            "felony": 5.13,
+            "misdemeanor": 7.39,
+            "violation": 2.09
+          }
+        },
+        {
+          "precinct": 71,
+          "borough": "BROOKLYN",
+          "predicted": {
+            "felony": 5.46,
+            "misdemeanor": 8.16,
+            "violation": 3.12
+          },
+          "usual": {
+            "felony": 5.31,
+            "misdemeanor": 8.21,
+            "violation": 3.17
+          }
+        },
+        {
+          "precinct": 72,
+          "borough": "BROOKLYN",
+          "predicted": {
+            "felony": 3.77,
+            "misdemeanor": 8.91,
+            "violation": 2.57
+          },
+          "usual": {
+            "felony": 3.93,
+            "misdemeanor": 8.86,
+            "violation": 2.86
+          }
+        },
+        {
+          "precinct": 73,
+          "borough": "BROOKLYN",
+          "predicted": {
+            "felony": 3.99,
+            "misdemeanor": 8.54,
+            "violation": 2.24
+          },
+          "usual": {
+            "felony": 3.94,
+            "misdemeanor": 9.36,
+            "violation": 2.41
+          }
+        },
+        {
+          "precinct": 75,
+          "borough": "BROOKLYN",
+          "predicted": {
+            "felony": 10.48,
+            "misdemeanor": 13.16,
+            "violation": 3.49
+          },
+          "usual": {
+            "felony": 10.54,
+            "misdemeanor": 14.49,
+            "violation": 3.77
+          }
+        },
+        {
+          "precinct": 76,
+          "borough": "BROOKLYN",
+          "predicted": {
+            "felony": 4.33,
+            "misdemeanor": 8.26,
+            "violation": 1.72
+          },
+          "usual": {
+            "felony": 4.68,
+            "misdemeanor": 8.85,
+            "violation": 1.74
+          }
+        },
+        {
+          "precinct": 77,
+          "borough": "BROOKLYN",
+          "predicted": {
+            "felony": 4.43,
+            "misdemeanor": 7.81,
+            "violation": 3.38
+          },
+          "usual": {
+            "felony": 4.71,
+            "misdemeanor": 8.56,
+            "violation": 3.47
+          }
+        },
+        {
+          "precinct": 78,
+          "borough": "BROOKLYN",
+          "predicted": {
+            "felony": 6.27,
+            "misdemeanor": 8.2,
+            "violation": 3.04
+          },
+          "usual": {
+            "felony": 6.45,
+            "misdemeanor": 8.45,
+            "violation": 3.17
+          }
+        },
+        {
+          "precinct": 79,
+          "borough": "BROOKLYN",
+          "predicted": {
+            "felony": 5.11,
+            "misdemeanor": 6.14,
+            "violation": 2.88
+          },
+          "usual": {
+            "felony": 5.54,
+            "misdemeanor": 6.74,
+            "violation": 3.14
+          }
+        },
+        {
+          "precinct": 81,
+          "borough": "BROOKLYN",
+          "predicted": {
+            "felony": 5.24,
+            "misdemeanor": 8.23,
+            "violation": 3.05
+          },
+          "usual": {
+            "felony": 5.17,
+            "misdemeanor": 8.43,
+            "violation": 3.42
+          }
+        },
+        {
+          "precinct": 83,
+          "borough": "BROOKLYN",
+          "predicted": {
+            "felony": 7.88,
+            "misdemeanor": 9.75,
+            "violation": 4.18
+          },
+          "usual": {
+            "felony": 7.95,
+            "misdemeanor": 10.33,
+            "violation": 4.58
+          }
+        },
+        {
+          "precinct": 84,
+          "borough": "BROOKLYN",
+          "predicted": {
+            "felony": 6.67,
+            "misdemeanor": 9.94,
+            "violation": 3.86
+          },
+          "usual": {
+            "felony": 6.5,
+            "misdemeanor": 10.23,
+            "violation": 3.89
+          }
+        },
+        {
+          "precinct": 88,
+          "borough": "BROOKLYN",
+          "predicted": {
+            "felony": 5.46,
+            "misdemeanor": 6.17,
+            "violation": 3
+          },
+          "usual": {
+            "felony": 5.28,
+            "misdemeanor": 6.63,
+            "violation": 3.07
+          }
+        },
+        {
+          "precinct": 90,
+          "borough": "BROOKLYN",
+          "predicted": {
+            "felony": 7.08,
+            "misdemeanor": 8.34,
+            "violation": 3.78
+          },
+          "usual": {
+            "felony": 7.56,
+            "misdemeanor": 9.32,
+            "violation": 3.99
+          }
+        },
+        {
+          "precinct": 94,
+          "borough": "BROOKLYN",
+          "predicted": {
+            "felony": 4.64,
+            "misdemeanor": 6.51,
+            "violation": 2.42
+          },
+          "usual": {
+            "felony": 4.52,
+            "misdemeanor": 6.68,
+            "violation": 2.71
+          }
+        },
+        {
+          "precinct": 100,
+          "borough": "QUEENS",
+          "predicted": {
+            "felony": 3.95,
+            "misdemeanor": 5.93,
+            "violation": 1.38
+          },
+          "usual": {
+            "felony": 4.09,
+            "misdemeanor": 6.13,
+            "violation": 1.42
+          }
+        },
+        {
+          "precinct": 101,
+          "borough": "QUEENS",
+          "predicted": {
+            "felony": 4.77,
+            "misdemeanor": 6.04,
+            "violation": 1.97
+          },
+          "usual": {
+            "felony": 4.75,
+            "misdemeanor": 6.37,
+            "violation": 2.12
+          }
+        },
+        {
+          "precinct": 102,
+          "borough": "QUEENS",
+          "predicted": {
+            "felony": 3.21,
+            "misdemeanor": 5.64,
+            "violation": 1.79
+          },
+          "usual": {
+            "felony": 3.16,
+            "misdemeanor": 5.8,
+            "violation": 2
+          }
+        },
+        {
+          "precinct": 103,
+          "borough": "QUEENS",
+          "predicted": {
+            "felony": 5.5,
+            "misdemeanor": 11.75,
+            "violation": 2.14
+          },
+          "usual": {
+            "felony": 5.63,
+            "misdemeanor": 11.64,
+            "violation": 2.28
+          }
+        },
+        {
+          "precinct": 104,
+          "borough": "QUEENS",
+          "predicted": {
+            "felony": 2.41,
+            "misdemeanor": 5.51,
+            "violation": 1.42
+          },
+          "usual": {
+            "felony": 2.51,
+            "misdemeanor": 5.86,
+            "violation": 1.49
+          }
+        },
+        {
+          "precinct": 105,
+          "borough": "QUEENS",
+          "predicted": {
+            "felony": 7.31,
+            "misdemeanor": 15.4,
+            "violation": 2.79
+          },
+          "usual": {
+            "felony": 7.67,
+            "misdemeanor": 16.5,
+            "violation": 3.1
+          }
+        },
+        {
+          "precinct": 106,
+          "borough": "QUEENS",
+          "predicted": {
+            "felony": 2.31,
+            "misdemeanor": 4.85,
+            "violation": 1.26
+          },
+          "usual": {
+            "felony": 2.3,
+            "misdemeanor": 5.25,
+            "violation": 1.41
+          }
+        },
+        {
+          "precinct": 107,
+          "borough": "QUEENS",
+          "predicted": {
+            "felony": 5.46,
+            "misdemeanor": 7.48,
+            "violation": 2.38
+          },
+          "usual": {
+            "felony": 5.59,
+            "misdemeanor": 7.93,
+            "violation": 2.41
+          }
+        },
+        {
+          "precinct": 108,
+          "borough": "QUEENS",
+          "predicted": {
+            "felony": 3.99,
+            "misdemeanor": 5.95,
+            "violation": 2.35
+          },
+          "usual": {
+            "felony": 4.27,
+            "misdemeanor": 5.94,
+            "violation": 2.58
+          }
+        },
+        {
+          "precinct": 109,
+          "borough": "QUEENS",
+          "predicted": {
+            "felony": 4.36,
+            "misdemeanor": 5.87,
+            "violation": 2.43
+          },
+          "usual": {
+            "felony": 4.64,
+            "misdemeanor": 6.07,
+            "violation": 2.56
+          }
+        },
+        {
+          "precinct": 110,
+          "borough": "QUEENS",
+          "predicted": {
+            "felony": 5.5,
+            "misdemeanor": 9.09,
+            "violation": 2.33
+          },
+          "usual": {
+            "felony": 5.87,
+            "misdemeanor": 9.01,
+            "violation": 2.35
+          }
+        },
+        {
+          "precinct": 111,
+          "borough": "QUEENS",
+          "predicted": {
+            "felony": 2.21,
+            "misdemeanor": 2.92,
+            "violation": 1.01
+          },
+          "usual": {
+            "felony": 2.37,
+            "misdemeanor": 3.15,
+            "violation": 1.13
+          }
+        },
+        {
+          "precinct": 112,
+          "borough": "QUEENS",
+          "predicted": {
+            "felony": 5.06,
+            "misdemeanor": 6.34,
+            "violation": 2.88
+          },
+          "usual": {
+            "felony": 5.41,
+            "misdemeanor": 6.54,
+            "violation": 3.14
+          }
+        },
+        {
+          "precinct": 113,
+          "borough": "QUEENS",
+          "predicted": {
+            "felony": 7.47,
+            "misdemeanor": 8.88,
+            "violation": 3.58
+          },
+          "usual": {
+            "felony": 7.79,
+            "misdemeanor": 9.45,
+            "violation": 3.97
+          }
+        },
+        {
+          "precinct": 114,
+          "borough": "QUEENS",
+          "predicted": {
+            "felony": 3.46,
+            "misdemeanor": 7.42,
+            "violation": 1.54
+          },
+          "usual": {
+            "felony": 3.5,
+            "misdemeanor": 7.48,
+            "violation": 1.71
+          }
+        },
+        {
+          "precinct": 115,
+          "borough": "QUEENS",
+          "predicted": {
+            "felony": 4.28,
+            "misdemeanor": 8.71,
+            "violation": 3.39
+          },
+          "usual": {
+            "felony": 4.6,
+            "misdemeanor": 8.68,
+            "violation": 3.46
+          }
+        },
+        {
+          "precinct": 120,
+          "borough": "STATEN ISLAND",
+          "predicted": {
+            "felony": 7.64,
+            "misdemeanor": 18.99,
+            "violation": 3.6
+          },
+          "usual": {
+            "felony": 7.6,
+            "misdemeanor": 19.25,
+            "violation": 3.59
+          }
+        },
+        {
+          "precinct": 121,
+          "borough": "STATEN ISLAND",
+          "predicted": {
+            "felony": 5.95,
+            "misdemeanor": 8.6,
+            "violation": 2.77
+          },
+          "usual": {
+            "felony": 5.95,
+            "misdemeanor": 8.51,
+            "violation": 2.99
+          }
+        },
+        {
+          "precinct": 122,
+          "borough": "STATEN ISLAND",
+          "predicted": {
+            "felony": 2.64,
+            "misdemeanor": 3.8,
+            "violation": 0.91
+          },
+          "usual": {
+            "felony": 2.54,
+            "misdemeanor": 3.8,
+            "violation": 0.91
+          }
+        },
+        {
+          "precinct": 123,
+          "borough": "STATEN ISLAND",
+          "predicted": {
+            "felony": 2.77,
+            "misdemeanor": 4.07,
+            "violation": 0.95
+          },
+          "usual": {
+            "felony": 2.8,
+            "misdemeanor": 4.05,
+            "violation": 1.04
+          }
+        }
+      ]
+    },
+    {
+      "date": "2026-12-03",
+      "weather": {
+        "tempMin": 1.1,
+        "tempMax": 9,
+        "precipitationSum": 0,
+        "precipitationHours": 0,
+        "snowfallSum": 0,
+        "windSpeedMax": 29,
+        "weatherCode": 0
+      },
+      "areas": [
+        {
+          "precinct": 1,
+          "borough": "MANHATTAN",
+          "predicted": {
+            "felony": 3.17,
+            "misdemeanor": 5.97,
+            "violation": 1.59
+          },
+          "usual": {
+            "felony": 3.29,
+            "misdemeanor": 5.74,
+            "violation": 1.54
+          }
+        },
+        {
+          "precinct": 5,
+          "borough": "MANHATTAN",
+          "predicted": {
+            "felony": 3.02,
+            "misdemeanor": 3.89,
+            "violation": 1.9
+          },
+          "usual": {
+            "felony": 2.99,
+            "misdemeanor": 3.96,
+            "violation": 1.81
+          }
+        },
+        {
+          "precinct": 6,
+          "borough": "MANHATTAN",
+          "predicted": {
+            "felony": 7.03,
+            "misdemeanor": 7.72,
+            "violation": 3.48
+          },
+          "usual": {
+            "felony": 6.77,
+            "misdemeanor": 7.97,
+            "violation": 3.57
+          }
+        },
+        {
+          "precinct": 7,
+          "borough": "MANHATTAN",
+          "predicted": {
+            "felony": 2.66,
+            "misdemeanor": 3.86,
+            "violation": 0.87
+          },
+          "usual": {
+            "felony": 2.57,
+            "misdemeanor": 4.01,
+            "violation": 0.93
+          }
+        },
+        {
+          "precinct": 9,
+          "borough": "MANHATTAN",
+          "predicted": {
+            "felony": 4.2,
+            "misdemeanor": 10.34,
+            "violation": 1.88
+          },
+          "usual": {
+            "felony": 4.14,
+            "misdemeanor": 10.25,
+            "violation": 1.97
+          }
+        },
+        {
+          "precinct": 10,
+          "borough": "MANHATTAN",
+          "predicted": {
+            "felony": 5.65,
+            "misdemeanor": 8.06,
+            "violation": 2.82
+          },
+          "usual": {
+            "felony": 5.84,
+            "misdemeanor": 8.62,
+            "violation": 2.75
+          }
+        },
+        {
+          "precinct": 13,
+          "borough": "MANHATTAN",
+          "predicted": {
+            "felony": 5.33,
+            "misdemeanor": 8.78,
+            "violation": 3.14
+          },
+          "usual": {
+            "felony": 5.21,
+            "misdemeanor": 8.63,
+            "violation": 3.21
+          }
+        },
+        {
+          "precinct": 14,
+          "borough": "MANHATTAN",
+          "predicted": {
+            "felony": 6.88,
+            "misdemeanor": 9.36,
+            "violation": 3.73
+          },
+          "usual": {
+            "felony": 7.22,
+            "misdemeanor": 8.94,
+            "violation": 3.62
+          }
+        },
+        {
+          "precinct": 17,
+          "borough": "MANHATTAN",
+          "predicted": {
+            "felony": 3.06,
+            "misdemeanor": 5.8,
+            "violation": 1.75
+          },
+          "usual": {
+            "felony": 2.93,
+            "misdemeanor": 5.73,
+            "violation": 1.76
+          }
+        },
+        {
+          "precinct": 18,
+          "borough": "MANHATTAN",
+          "predicted": {
+            "felony": 6.1,
+            "misdemeanor": 7.82,
+            "violation": 3.26
+          },
+          "usual": {
+            "felony": 6.43,
+            "misdemeanor": 7.94,
+            "violation": 3.13
+          }
+        },
+        {
+          "precinct": 19,
+          "borough": "MANHATTAN",
+          "predicted": {
+            "felony": 3.33,
+            "misdemeanor": 4.81,
+            "violation": 1.69
+          },
+          "usual": {
+            "felony": 3.2,
+            "misdemeanor": 4.68,
+            "violation": 1.76
+          }
+        },
+        {
+          "precinct": 20,
+          "borough": "MANHATTAN",
+          "predicted": {
+            "felony": 6.31,
+            "misdemeanor": 8.73,
+            "violation": 2.93
+          },
+          "usual": {
+            "felony": 6.53,
+            "misdemeanor": 8.59,
+            "violation": 2.93
+          }
+        },
+        {
+          "precinct": 22,
+          "borough": "MANHATTAN",
+          "predicted": {
+            "felony": 0.51,
+            "misdemeanor": 0.69,
+            "violation": 0.19
+          },
+          "usual": {
+            "felony": 0.51,
+            "misdemeanor": 0.66,
+            "violation": 0.2
+          }
+        },
+        {
+          "precinct": 23,
+          "borough": "MANHATTAN",
+          "predicted": {
+            "felony": 3.67,
+            "misdemeanor": 7.45,
+            "violation": 2.66
+          },
+          "usual": {
+            "felony": 3.77,
+            "misdemeanor": 7.5,
+            "violation": 2.85
+          }
+        },
+        {
+          "precinct": 24,
+          "borough": "MANHATTAN",
+          "predicted": {
+            "felony": 2.95,
+            "misdemeanor": 4.9,
+            "violation": 1.85
+          },
+          "usual": {
+            "felony": 2.85,
+            "misdemeanor": 4.99,
+            "violation": 1.77
+          }
+        },
+        {
+          "precinct": 25,
+          "borough": "MANHATTAN",
+          "predicted": {
+            "felony": 3.68,
+            "misdemeanor": 7.44,
+            "violation": 2.17
+          },
+          "usual": {
+            "felony": 3.79,
+            "misdemeanor": 7.17,
+            "violation": 2.18
+          }
+        },
+        {
+          "precinct": 26,
+          "borough": "MANHATTAN",
+          "predicted": {
+            "felony": 3.27,
+            "misdemeanor": 4.72,
+            "violation": 1.9
+          },
+          "usual": {
+            "felony": 3.22,
+            "misdemeanor": 4.69,
+            "violation": 1.84
+          }
+        },
+        {
+          "precinct": 28,
+          "borough": "MANHATTAN",
+          "predicted": {
+            "felony": 7.22,
+            "misdemeanor": 16.79,
+            "violation": 3.03
+          },
+          "usual": {
+            "felony": 7.22,
+            "misdemeanor": 17.43,
+            "violation": 3.21
+          }
+        },
+        {
+          "precinct": 30,
+          "borough": "MANHATTAN",
+          "predicted": {
+            "felony": 1.87,
+            "misdemeanor": 4.32,
+            "violation": 1.19
+          },
+          "usual": {
+            "felony": 1.9,
+            "misdemeanor": 4.18,
+            "violation": 1.24
+          }
+        },
+        {
+          "precinct": 32,
+          "borough": "MANHATTAN",
+          "predicted": {
+            "felony": 3.7,
+            "misdemeanor": 7.69,
+            "violation": 1.96
+          },
+          "usual": {
+            "felony": 3.58,
+            "misdemeanor": 7.57,
+            "violation": 1.95
+          }
+        },
+        {
+          "precinct": 33,
+          "borough": "MANHATTAN",
+          "predicted": {
+            "felony": 4.04,
+            "misdemeanor": 9.41,
+            "violation": 2.24
+          },
+          "usual": {
+            "felony": 4.31,
+            "misdemeanor": 9.76,
+            "violation": 2.25
+          }
+        },
+        {
+          "precinct": 34,
+          "borough": "MANHATTAN",
+          "predicted": {
+            "felony": 4,
+            "misdemeanor": 8.19,
+            "violation": 2.43
+          },
+          "usual": {
+            "felony": 4.05,
+            "misdemeanor": 8.28,
+            "violation": 2.4
+          }
+        },
+        {
+          "precinct": 40,
+          "borough": "BRONX",
+          "predicted": {
+            "felony": 9.88,
+            "misdemeanor": 11.76,
+            "violation": 4.73
+          },
+          "usual": {
+            "felony": 9.95,
+            "misdemeanor": 12.41,
+            "violation": 4.73
+          }
+        },
+        {
+          "precinct": 41,
+          "borough": "BRONX",
+          "predicted": {
+            "felony": 2.47,
+            "misdemeanor": 5.07,
+            "violation": 1.34
+          },
+          "usual": {
+            "felony": 2.5,
+            "misdemeanor": 4.98,
+            "violation": 1.43
+          }
+        },
+        {
+          "precinct": 42,
+          "borough": "BRONX",
+          "predicted": {
+            "felony": 3.45,
+            "misdemeanor": 7.49,
+            "violation": 1.77
+          },
+          "usual": {
+            "felony": 3.33,
+            "misdemeanor": 7.19,
+            "violation": 1.79
+          }
+        },
+        {
+          "precinct": 43,
+          "borough": "BRONX",
+          "predicted": {
+            "felony": 9.51,
+            "misdemeanor": 18.27,
+            "violation": 4.64
+          },
+          "usual": {
+            "felony": 9.24,
+            "misdemeanor": 17.47,
+            "violation": 4.5
+          }
+        },
+        {
+          "precinct": 44,
+          "borough": "BRONX",
+          "predicted": {
+            "felony": 5.48,
+            "misdemeanor": 8.42,
+            "violation": 1.79
+          },
+          "usual": {
+            "felony": 5.79,
+            "misdemeanor": 8.64,
+            "violation": 1.92
+          }
+        },
+        {
+          "precinct": 45,
+          "borough": "BRONX",
+          "predicted": {
+            "felony": 7.35,
+            "misdemeanor": 12.02,
+            "violation": 2.86
+          },
+          "usual": {
+            "felony": 7.44,
+            "misdemeanor": 11.58,
+            "violation": 2.94
+          }
+        },
+        {
+          "precinct": 46,
+          "borough": "BRONX",
+          "predicted": {
+            "felony": 5.54,
+            "misdemeanor": 11.73,
+            "violation": 3.77
+          },
+          "usual": {
+            "felony": 5.5,
+            "misdemeanor": 11.65,
+            "violation": 3.85
+          }
+        },
+        {
+          "precinct": 47,
+          "borough": "BRONX",
+          "predicted": {
+            "felony": 4.15,
+            "misdemeanor": 8.37,
+            "violation": 2.54
+          },
+          "usual": {
+            "felony": 3.97,
+            "misdemeanor": 8.83,
+            "violation": 2.71
+          }
+        },
+        {
+          "precinct": 48,
+          "borough": "BRONX",
+          "predicted": {
+            "felony": 7.6,
+            "misdemeanor": 9.81,
+            "violation": 4.61
+          },
+          "usual": {
+            "felony": 7.38,
+            "misdemeanor": 10.49,
+            "violation": 4.5
+          }
+        },
+        {
+          "precinct": 49,
+          "borough": "BRONX",
+          "predicted": {
+            "felony": 4.39,
+            "misdemeanor": 7.43,
+            "violation": 2.96
+          },
+          "usual": {
+            "felony": 4.61,
+            "misdemeanor": 7.78,
+            "violation": 3.02
+          }
+        },
+        {
+          "precinct": 50,
+          "borough": "BRONX",
+          "predicted": {
+            "felony": 3.59,
+            "misdemeanor": 4.39,
+            "violation": 2.13
+          },
+          "usual": {
+            "felony": 3.57,
+            "misdemeanor": 4.54,
+            "violation": 2.07
+          }
+        },
+        {
+          "precinct": 52,
+          "borough": "BRONX",
+          "predicted": {
+            "felony": 10.24,
+            "misdemeanor": 16.94,
+            "violation": 4.23
+          },
+          "usual": {
+            "felony": 9.75,
+            "misdemeanor": 16.94,
+            "violation": 4.28
+          }
+        },
+        {
+          "precinct": 60,
+          "borough": "BROOKLYN",
+          "predicted": {
+            "felony": 5.83,
+            "misdemeanor": 7.96,
+            "violation": 2.28
+          },
+          "usual": {
+            "felony": 5.56,
+            "misdemeanor": 7.85,
+            "violation": 2.28
+          }
+        },
+        {
+          "precinct": 61,
+          "borough": "BROOKLYN",
+          "predicted": {
+            "felony": 4.87,
+            "misdemeanor": 10.76,
+            "violation": 3
+          },
+          "usual": {
+            "felony": 5.09,
+            "misdemeanor": 10.78,
+            "violation": 3.06
+          }
+        },
+        {
+          "precinct": 62,
+          "borough": "BROOKLYN",
+          "predicted": {
+            "felony": 3.6,
+            "misdemeanor": 7.06,
+            "violation": 2.66
+          },
+          "usual": {
+            "felony": 3.81,
+            "misdemeanor": 7.18,
+            "violation": 2.83
+          }
+        },
+        {
+          "precinct": 63,
+          "borough": "BROOKLYN",
+          "predicted": {
+            "felony": 3,
+            "misdemeanor": 4.98,
+            "violation": 1.5
+          },
+          "usual": {
+            "felony": 2.85,
+            "misdemeanor": 5.08,
+            "violation": 1.59
+          }
+        },
+        {
+          "precinct": 66,
+          "borough": "BROOKLYN",
+          "predicted": {
+            "felony": 5.26,
+            "misdemeanor": 7.93,
+            "violation": 3.11
+          },
+          "usual": {
+            "felony": 5.52,
+            "misdemeanor": 8.43,
+            "violation": 3.01
+          }
+        },
+        {
+          "precinct": 67,
+          "borough": "BROOKLYN",
+          "predicted": {
+            "felony": 4.13,
+            "misdemeanor": 6.47,
+            "violation": 2.22
+          },
+          "usual": {
+            "felony": 4.3,
+            "misdemeanor": 6.67,
+            "violation": 2.29
+          }
+        },
+        {
+          "precinct": 68,
+          "borough": "BROOKLYN",
+          "predicted": {
+            "felony": 1.4,
+            "misdemeanor": 3.24,
+            "violation": 0.85
+          },
+          "usual": {
+            "felony": 1.47,
+            "misdemeanor": 3.33,
+            "violation": 0.84
+          }
+        },
+        {
+          "precinct": 69,
+          "borough": "BROOKLYN",
+          "predicted": {
+            "felony": 4.8,
+            "misdemeanor": 6.86,
+            "violation": 2
+          },
+          "usual": {
+            "felony": 4.9,
+            "misdemeanor": 6.93,
+            "violation": 2.08
+          }
+        },
+        {
+          "precinct": 70,
+          "borough": "BROOKLYN",
+          "predicted": {
+            "felony": 5.13,
+            "misdemeanor": 7.55,
+            "violation": 2.15
+          },
+          "usual": {
+            "felony": 5.19,
+            "misdemeanor": 7.47,
+            "violation": 2.11
+          }
+        },
+        {
+          "precinct": 71,
+          "borough": "BROOKLYN",
+          "predicted": {
+            "felony": 5.53,
+            "misdemeanor": 8.65,
+            "violation": 3.28
+          },
+          "usual": {
+            "felony": 5.36,
+            "misdemeanor": 8.29,
+            "violation": 3.21
+          }
+        },
+        {
+          "precinct": 72,
+          "borough": "BROOKLYN",
+          "predicted": {
+            "felony": 3.99,
+            "misdemeanor": 9.2,
+            "violation": 2.75
+          },
+          "usual": {
+            "felony": 3.97,
+            "misdemeanor": 8.95,
+            "violation": 2.88
+          }
+        },
+        {
+          "precinct": 73,
+          "borough": "BROOKLYN",
+          "predicted": {
+            "felony": 3.95,
+            "misdemeanor": 9.25,
+            "violation": 2.28
+          },
+          "usual": {
+            "felony": 3.98,
+            "misdemeanor": 9.45,
+            "violation": 2.44
+          }
+        },
+        {
+          "precinct": 75,
+          "borough": "BROOKLYN",
+          "predicted": {
+            "felony": 11.02,
+            "misdemeanor": 15.07,
+            "violation": 3.82
+          },
+          "usual": {
+            "felony": 10.65,
+            "misdemeanor": 14.64,
+            "violation": 3.81
+          }
+        },
+        {
+          "precinct": 76,
+          "borough": "BROOKLYN",
+          "predicted": {
+            "felony": 4.42,
+            "misdemeanor": 8.66,
+            "violation": 1.82
+          },
+          "usual": {
+            "felony": 4.73,
+            "misdemeanor": 8.94,
+            "violation": 1.76
+          }
+        },
+        {
+          "precinct": 77,
+          "borough": "BROOKLYN",
+          "predicted": {
+            "felony": 4.55,
+            "misdemeanor": 8.91,
+            "violation": 3.56
+          },
+          "usual": {
+            "felony": 4.76,
+            "misdemeanor": 8.64,
+            "violation": 3.51
+          }
+        },
+        {
+          "precinct": 78,
+          "borough": "BROOKLYN",
+          "predicted": {
+            "felony": 6.24,
+            "misdemeanor": 8.34,
+            "violation": 3.21
+          },
+          "usual": {
+            "felony": 6.51,
+            "misdemeanor": 8.53,
+            "violation": 3.2
+          }
+        },
+        {
+          "precinct": 79,
+          "borough": "BROOKLYN",
+          "predicted": {
+            "felony": 5.83,
+            "misdemeanor": 6.72,
+            "violation": 3.16
+          },
+          "usual": {
+            "felony": 5.59,
+            "misdemeanor": 6.8,
+            "violation": 3.17
+          }
+        },
+        {
+          "precinct": 81,
+          "borough": "BROOKLYN",
+          "predicted": {
+            "felony": 5.13,
+            "misdemeanor": 8.43,
+            "violation": 3.23
+          },
+          "usual": {
+            "felony": 5.23,
+            "misdemeanor": 8.51,
+            "violation": 3.46
+          }
+        },
+        {
+          "precinct": 83,
+          "borough": "BROOKLYN",
+          "predicted": {
+            "felony": 7.78,
+            "misdemeanor": 9.75,
+            "violation": 4.62
+          },
+          "usual": {
+            "felony": 8.03,
+            "misdemeanor": 10.44,
+            "violation": 4.62
+          }
+        },
+        {
+          "precinct": 84,
+          "borough": "BROOKLYN",
+          "predicted": {
+            "felony": 6.56,
+            "misdemeanor": 9.84,
+            "violation": 3.71
+          },
+          "usual": {
+            "felony": 6.56,
+            "misdemeanor": 10.33,
+            "violation": 3.93
+          }
+        },
+        {
+          "precinct": 88,
+          "borough": "BROOKLYN",
+          "predicted": {
+            "felony": 5.42,
+            "misdemeanor": 6.71,
+            "violation": 3.13
+          },
+          "usual": {
+            "felony": 5.33,
+            "misdemeanor": 6.69,
+            "violation": 3.11
+          }
+        },
+        {
+          "precinct": 90,
+          "borough": "BROOKLYN",
+          "predicted": {
+            "felony": 7.26,
+            "misdemeanor": 9.17,
+            "violation": 4.05
+          },
+          "usual": {
+            "felony": 7.64,
+            "misdemeanor": 9.41,
+            "violation": 4.03
+          }
+        },
+        {
+          "precinct": 94,
+          "borough": "BROOKLYN",
+          "predicted": {
+            "felony": 4.68,
+            "misdemeanor": 6.46,
+            "violation": 2.71
+          },
+          "usual": {
+            "felony": 4.56,
+            "misdemeanor": 6.74,
+            "violation": 2.73
+          }
+        },
+        {
+          "precinct": 100,
+          "borough": "QUEENS",
+          "predicted": {
+            "felony": 4.2,
+            "misdemeanor": 6.05,
+            "violation": 1.47
+          },
+          "usual": {
+            "felony": 4.13,
+            "misdemeanor": 6.19,
+            "violation": 1.43
+          }
+        },
+        {
+          "precinct": 101,
+          "borough": "QUEENS",
+          "predicted": {
+            "felony": 4.91,
+            "misdemeanor": 6.41,
+            "violation": 2.06
+          },
+          "usual": {
+            "felony": 4.79,
+            "misdemeanor": 6.43,
+            "violation": 2.15
+          }
+        },
+        {
+          "precinct": 102,
+          "borough": "QUEENS",
+          "predicted": {
+            "felony": 3.13,
+            "misdemeanor": 5.8,
+            "violation": 1.94
+          },
+          "usual": {
+            "felony": 3.2,
+            "misdemeanor": 5.86,
+            "violation": 2.02
+          }
+        },
+        {
+          "precinct": 103,
+          "borough": "QUEENS",
+          "predicted": {
+            "felony": 5.82,
+            "misdemeanor": 11.32,
+            "violation": 2.15
+          },
+          "usual": {
+            "felony": 5.69,
+            "misdemeanor": 11.75,
+            "violation": 2.3
+          }
+        },
+        {
+          "precinct": 104,
+          "borough": "QUEENS",
+          "predicted": {
+            "felony": 2.39,
+            "misdemeanor": 5.75,
+            "violation": 1.48
+          },
+          "usual": {
+            "felony": 2.54,
+            "misdemeanor": 5.92,
+            "violation": 1.5
+          }
+        },
+        {
+          "precinct": 105,
+          "borough": "QUEENS",
+          "predicted": {
+            "felony": 7.31,
+            "misdemeanor": 17.26,
+            "violation": 3.21
+          },
+          "usual": {
+            "felony": 7.74,
+            "misdemeanor": 16.67,
+            "violation": 3.13
+          }
+        },
+        {
+          "precinct": 106,
+          "borough": "QUEENS",
+          "predicted": {
+            "felony": 2.21,
+            "misdemeanor": 5.39,
+            "violation": 1.46
+          },
+          "usual": {
+            "felony": 2.32,
+            "misdemeanor": 5.3,
+            "violation": 1.43
+          }
+        },
+        {
+          "precinct": 107,
+          "borough": "QUEENS",
+          "predicted": {
+            "felony": 5.45,
+            "misdemeanor": 7.96,
+            "violation": 2.37
+          },
+          "usual": {
+            "felony": 5.65,
+            "misdemeanor": 8,
+            "violation": 2.43
+          }
+        },
+        {
+          "precinct": 108,
+          "borough": "QUEENS",
+          "predicted": {
+            "felony": 4.29,
+            "misdemeanor": 5.61,
+            "violation": 2.61
+          },
+          "usual": {
+            "felony": 4.31,
+            "misdemeanor": 6,
+            "violation": 2.61
+          }
+        },
+        {
+          "precinct": 109,
+          "borough": "QUEENS",
+          "predicted": {
+            "felony": 4.59,
+            "misdemeanor": 6.15,
+            "violation": 2.59
+          },
+          "usual": {
+            "felony": 4.69,
+            "misdemeanor": 6.14,
+            "violation": 2.59
+          }
+        },
+        {
+          "precinct": 110,
+          "borough": "QUEENS",
+          "predicted": {
+            "felony": 6.16,
+            "misdemeanor": 8.98,
+            "violation": 2.45
+          },
+          "usual": {
+            "felony": 5.93,
+            "misdemeanor": 9.1,
+            "violation": 2.37
+          }
+        },
+        {
+          "precinct": 111,
+          "borough": "QUEENS",
+          "predicted": {
+            "felony": 2.26,
+            "misdemeanor": 3.24,
+            "violation": 1.16
+          },
+          "usual": {
+            "felony": 2.4,
+            "misdemeanor": 3.18,
+            "violation": 1.14
+          }
+        },
+        {
+          "precinct": 112,
+          "borough": "QUEENS",
+          "predicted": {
+            "felony": 5.26,
+            "misdemeanor": 6.62,
+            "violation": 3.18
+          },
+          "usual": {
+            "felony": 5.47,
+            "misdemeanor": 6.6,
+            "violation": 3.17
+          }
+        },
+        {
+          "precinct": 113,
+          "borough": "QUEENS",
+          "predicted": {
+            "felony": 8.21,
+            "misdemeanor": 9.21,
+            "violation": 3.97
+          },
+          "usual": {
+            "felony": 7.86,
+            "misdemeanor": 9.55,
+            "violation": 4.01
+          }
+        },
+        {
+          "precinct": 114,
+          "borough": "QUEENS",
+          "predicted": {
+            "felony": 3.44,
+            "misdemeanor": 7.16,
+            "violation": 1.69
+          },
+          "usual": {
+            "felony": 3.53,
+            "misdemeanor": 7.56,
+            "violation": 1.73
+          }
+        },
+        {
+          "precinct": 115,
+          "borough": "QUEENS",
+          "predicted": {
+            "felony": 4.52,
+            "misdemeanor": 9.15,
+            "violation": 3.49
+          },
+          "usual": {
+            "felony": 4.64,
+            "misdemeanor": 8.77,
+            "violation": 3.5
+          }
+        },
+        {
+          "precinct": 120,
+          "borough": "STATEN ISLAND",
+          "predicted": {
+            "felony": 7.65,
+            "misdemeanor": 18.7,
+            "violation": 3.62
+          },
+          "usual": {
+            "felony": 7.67,
+            "misdemeanor": 19.44,
+            "violation": 3.63
+          }
+        },
+        {
+          "precinct": 121,
+          "borough": "STATEN ISLAND",
+          "predicted": {
+            "felony": 5.92,
+            "misdemeanor": 8.02,
+            "violation": 2.91
+          },
+          "usual": {
+            "felony": 6.01,
+            "misdemeanor": 8.59,
+            "violation": 3.02
+          }
+        },
+        {
+          "precinct": 122,
+          "borough": "STATEN ISLAND",
+          "predicted": {
+            "felony": 2.4,
+            "misdemeanor": 3.77,
+            "violation": 0.86
+          },
+          "usual": {
+            "felony": 2.56,
+            "misdemeanor": 3.84,
+            "violation": 0.92
+          }
+        },
+        {
+          "precinct": 123,
+          "borough": "STATEN ISLAND",
+          "predicted": {
+            "felony": 2.71,
+            "misdemeanor": 4.27,
+            "violation": 1.04
+          },
+          "usual": {
+            "felony": 2.82,
+            "misdemeanor": 4.09,
+            "violation": 1.05
+          }
+        }
+      ]
+    },
+    {
+      "date": "2026-12-04",
+      "weather": {
+        "tempMin": 5.5,
+        "tempMax": 11.4,
+        "precipitationSum": 1.5,
+        "precipitationHours": 8,
+        "snowfallSum": 0,
+        "windSpeedMax": 31,
+        "weatherCode": 61
+      },
+      "areas": [
+        {
+          "precinct": 1,
+          "borough": "MANHATTAN",
+          "predicted": {
+            "felony": 3.49,
+            "misdemeanor": 5.98,
+            "violation": 1.78
+          },
+          "usual": {
+            "felony": 3.45,
+            "misdemeanor": 6.02,
+            "violation": 1.61
+          }
+        },
+        {
+          "precinct": 5,
+          "borough": "MANHATTAN",
+          "predicted": {
+            "felony": 3.15,
+            "misdemeanor": 4.47,
+            "violation": 1.99
+          },
+          "usual": {
+            "felony": 3.14,
+            "misdemeanor": 4.16,
+            "violation": 1.9
+          }
+        },
+        {
+          "precinct": 6,
+          "borough": "MANHATTAN",
+          "predicted": {
+            "felony": 7.57,
+            "misdemeanor": 9.03,
+            "violation": 4.13
+          },
+          "usual": {
+            "felony": 7.11,
+            "misdemeanor": 8.37,
+            "violation": 3.75
+          }
+        },
+        {
+          "precinct": 7,
+          "borough": "MANHATTAN",
+          "predicted": {
+            "felony": 2.9,
+            "misdemeanor": 4.33,
+            "violation": 1.06
+          },
+          "usual": {
+            "felony": 2.7,
+            "misdemeanor": 4.21,
+            "violation": 0.97
+          }
+        },
+        {
+          "precinct": 9,
+          "borough": "MANHATTAN",
+          "predicted": {
+            "felony": 4.41,
+            "misdemeanor": 10.94,
+            "violation": 2.24
+          },
+          "usual": {
+            "felony": 4.35,
+            "misdemeanor": 10.76,
+            "violation": 2.07
+          }
+        },
+        {
+          "precinct": 10,
+          "borough": "MANHATTAN",
+          "predicted": {
+            "felony": 6.29,
+            "misdemeanor": 9.69,
+            "violation": 3.2
+          },
+          "usual": {
+            "felony": 6.13,
+            "misdemeanor": 9.04,
+            "violation": 2.89
+          }
+        },
+        {
+          "precinct": 13,
+          "borough": "MANHATTAN",
+          "predicted": {
+            "felony": 5.61,
+            "misdemeanor": 9.59,
+            "violation": 3.39
+          },
+          "usual": {
+            "felony": 5.47,
+            "misdemeanor": 9.06,
+            "violation": 3.37
+          }
+        },
+        {
+          "precinct": 14,
+          "borough": "MANHATTAN",
+          "predicted": {
+            "felony": 8.2,
+            "misdemeanor": 9.51,
+            "violation": 3.96
+          },
+          "usual": {
+            "felony": 7.58,
+            "misdemeanor": 9.39,
+            "violation": 3.8
+          }
+        },
+        {
+          "precinct": 17,
+          "borough": "MANHATTAN",
+          "predicted": {
+            "felony": 2.97,
+            "misdemeanor": 6.62,
+            "violation": 1.89
+          },
+          "usual": {
+            "felony": 3.07,
+            "misdemeanor": 6.01,
+            "violation": 1.85
+          }
+        },
+        {
+          "precinct": 18,
+          "borough": "MANHATTAN",
+          "predicted": {
+            "felony": 7.22,
+            "misdemeanor": 9.19,
+            "violation": 3.5
+          },
+          "usual": {
+            "felony": 6.74,
+            "misdemeanor": 8.33,
+            "violation": 3.28
+          }
+        },
+        {
+          "precinct": 19,
+          "borough": "MANHATTAN",
+          "predicted": {
+            "felony": 3.42,
+            "misdemeanor": 5.08,
+            "violation": 1.87
+          },
+          "usual": {
+            "felony": 3.36,
+            "misdemeanor": 4.92,
+            "violation": 1.85
+          }
+        },
+        {
+          "precinct": 20,
+          "borough": "MANHATTAN",
+          "predicted": {
+            "felony": 7.1,
+            "misdemeanor": 9.65,
+            "violation": 3.17
+          },
+          "usual": {
+            "felony": 6.85,
+            "misdemeanor": 9.02,
+            "violation": 3.07
+          }
+        },
+        {
+          "precinct": 22,
+          "borough": "MANHATTAN",
+          "predicted": {
+            "felony": 0.54,
+            "misdemeanor": 0.74,
+            "violation": 0.22
+          },
+          "usual": {
+            "felony": 0.54,
+            "misdemeanor": 0.69,
+            "violation": 0.21
+          }
+        },
+        {
+          "precinct": 23,
+          "borough": "MANHATTAN",
+          "predicted": {
+            "felony": 4.08,
+            "misdemeanor": 8.69,
+            "violation": 3.08
+          },
+          "usual": {
+            "felony": 3.96,
+            "misdemeanor": 7.87,
+            "violation": 2.99
+          }
+        },
+        {
+          "precinct": 24,
+          "borough": "MANHATTAN",
+          "predicted": {
+            "felony": 3.15,
+            "misdemeanor": 5.27,
+            "violation": 2.04
+          },
+          "usual": {
+            "felony": 2.99,
+            "misdemeanor": 5.24,
+            "violation": 1.85
+          }
+        },
+        {
+          "precinct": 25,
+          "borough": "MANHATTAN",
+          "predicted": {
+            "felony": 4.03,
+            "misdemeanor": 7.55,
+            "violation": 2.35
+          },
+          "usual": {
+            "felony": 3.98,
+            "misdemeanor": 7.53,
+            "violation": 2.29
+          }
+        },
+        {
+          "precinct": 26,
+          "borough": "MANHATTAN",
+          "predicted": {
+            "felony": 3.41,
+            "misdemeanor": 5.01,
+            "violation": 2.13
+          },
+          "usual": {
+            "felony": 3.38,
+            "misdemeanor": 4.93,
+            "violation": 1.94
+          }
+        },
+        {
+          "precinct": 28,
+          "borough": "MANHATTAN",
+          "predicted": {
+            "felony": 7.73,
+            "misdemeanor": 18.62,
+            "violation": 3.61
+          },
+          "usual": {
+            "felony": 7.57,
+            "misdemeanor": 18.29,
+            "violation": 3.36
+          }
+        },
+        {
+          "precinct": 30,
+          "borough": "MANHATTAN",
+          "predicted": {
+            "felony": 2.02,
+            "misdemeanor": 4.45,
+            "violation": 1.34
+          },
+          "usual": {
+            "felony": 2,
+            "misdemeanor": 4.39,
+            "violation": 1.3
+          }
+        },
+        {
+          "precinct": 32,
+          "borough": "MANHATTAN",
+          "predicted": {
+            "felony": 3.95,
+            "misdemeanor": 8.08,
+            "violation": 2.1
+          },
+          "usual": {
+            "felony": 3.76,
+            "misdemeanor": 7.94,
+            "violation": 2.05
+          }
+        },
+        {
+          "precinct": 33,
+          "borough": "MANHATTAN",
+          "predicted": {
+            "felony": 4.87,
+            "misdemeanor": 10.7,
+            "violation": 2.39
+          },
+          "usual": {
+            "felony": 4.52,
+            "misdemeanor": 10.24,
+            "violation": 2.36
+          }
+        },
+        {
+          "precinct": 34,
+          "borough": "MANHATTAN",
+          "predicted": {
+            "felony": 4.57,
+            "misdemeanor": 8.75,
+            "violation": 2.66
+          },
+          "usual": {
+            "felony": 4.25,
+            "misdemeanor": 8.69,
+            "violation": 2.52
+          }
+        },
+        {
+          "precinct": 40,
+          "borough": "BRONX",
+          "predicted": {
+            "felony": 10.95,
+            "misdemeanor": 14.38,
+            "violation": 5.23
+          },
+          "usual": {
+            "felony": 10.44,
+            "misdemeanor": 13.02,
+            "violation": 4.97
+          }
+        },
+        {
+          "precinct": 41,
+          "borough": "BRONX",
+          "predicted": {
+            "felony": 2.65,
+            "misdemeanor": 5.39,
+            "violation": 1.64
+          },
+          "usual": {
+            "felony": 2.62,
+            "misdemeanor": 5.23,
+            "violation": 1.5
+          }
+        },
+        {
+          "precinct": 42,
+          "borough": "BRONX",
+          "predicted": {
+            "felony": 3.67,
+            "misdemeanor": 7.67,
+            "violation": 2.14
+          },
+          "usual": {
+            "felony": 3.5,
+            "misdemeanor": 7.54,
+            "violation": 1.88
+          }
+        },
+        {
+          "precinct": 43,
+          "borough": "BRONX",
+          "predicted": {
+            "felony": 10.61,
+            "misdemeanor": 18.96,
+            "violation": 4.93
+          },
+          "usual": {
+            "felony": 9.7,
+            "misdemeanor": 18.34,
+            "violation": 4.72
+          }
+        },
+        {
+          "precinct": 44,
+          "borough": "BRONX",
+          "predicted": {
+            "felony": 6.25,
+            "misdemeanor": 9.34,
+            "violation": 2.28
+          },
+          "usual": {
+            "felony": 6.07,
+            "misdemeanor": 9.06,
+            "violation": 2.02
+          }
+        },
+        {
+          "precinct": 45,
+          "borough": "BRONX",
+          "predicted": {
+            "felony": 8.39,
+            "misdemeanor": 13.71,
+            "violation": 3.48
+          },
+          "usual": {
+            "felony": 7.81,
+            "misdemeanor": 12.16,
+            "violation": 3.08
+          }
+        },
+        {
+          "precinct": 46,
+          "borough": "BRONX",
+          "predicted": {
+            "felony": 5.91,
+            "misdemeanor": 13.53,
+            "violation": 4.54
+          },
+          "usual": {
+            "felony": 5.77,
+            "misdemeanor": 12.23,
+            "violation": 4.04
+          }
+        },
+        {
+          "precinct": 47,
+          "borough": "BRONX",
+          "predicted": {
+            "felony": 4.18,
+            "misdemeanor": 9.7,
+            "violation": 3.08
+          },
+          "usual": {
+            "felony": 4.17,
+            "misdemeanor": 9.27,
+            "violation": 2.84
+          }
+        },
+        {
+          "precinct": 48,
+          "borough": "BRONX",
+          "predicted": {
+            "felony": 8.46,
+            "misdemeanor": 11.78,
+            "violation": 4.97
+          },
+          "usual": {
+            "felony": 7.74,
+            "misdemeanor": 11.01,
+            "violation": 4.72
+          }
+        },
+        {
+          "precinct": 49,
+          "borough": "BRONX",
+          "predicted": {
+            "felony": 5.12,
+            "misdemeanor": 8.89,
+            "violation": 3.51
+          },
+          "usual": {
+            "felony": 4.84,
+            "misdemeanor": 8.16,
+            "violation": 3.17
+          }
+        },
+        {
+          "precinct": 50,
+          "borough": "BRONX",
+          "predicted": {
+            "felony": 3.99,
+            "misdemeanor": 4.89,
+            "violation": 2.38
+          },
+          "usual": {
+            "felony": 3.74,
+            "misdemeanor": 4.77,
+            "violation": 2.17
+          }
+        },
+        {
+          "precinct": 52,
+          "borough": "BRONX",
+          "predicted": {
+            "felony": 10.91,
+            "misdemeanor": 18.59,
+            "violation": 4.89
+          },
+          "usual": {
+            "felony": 10.23,
+            "misdemeanor": 17.78,
+            "violation": 4.49
+          }
+        },
+        {
+          "precinct": 60,
+          "borough": "BROOKLYN",
+          "predicted": {
+            "felony": 6.11,
+            "misdemeanor": 9.16,
+            "violation": 2.64
+          },
+          "usual": {
+            "felony": 5.83,
+            "misdemeanor": 8.24,
+            "violation": 2.39
+          }
+        },
+        {
+          "precinct": 61,
+          "borough": "BROOKLYN",
+          "predicted": {
+            "felony": 5.79,
+            "misdemeanor": 12.47,
+            "violation": 3.52
+          },
+          "usual": {
+            "felony": 5.34,
+            "misdemeanor": 11.31,
+            "violation": 3.21
+          }
+        },
+        {
+          "precinct": 62,
+          "borough": "BROOKLYN",
+          "predicted": {
+            "felony": 4.09,
+            "misdemeanor": 8.03,
+            "violation": 3.01
+          },
+          "usual": {
+            "felony": 4,
+            "misdemeanor": 7.53,
+            "violation": 2.97
+          }
+        },
+        {
+          "precinct": 63,
+          "borough": "BROOKLYN",
+          "predicted": {
+            "felony": 2.93,
+            "misdemeanor": 5.55,
+            "violation": 1.88
+          },
+          "usual": {
+            "felony": 2.99,
+            "misdemeanor": 5.33,
+            "violation": 1.67
+          }
+        },
+        {
+          "precinct": 66,
+          "borough": "BROOKLYN",
+          "predicted": {
+            "felony": 5.75,
+            "misdemeanor": 9.33,
+            "violation": 3.28
+          },
+          "usual": {
+            "felony": 5.79,
+            "misdemeanor": 8.85,
+            "violation": 3.16
+          }
+        },
+        {
+          "precinct": 67,
+          "borough": "BROOKLYN",
+          "predicted": {
+            "felony": 4.74,
+            "misdemeanor": 7.82,
+            "violation": 2.7
+          },
+          "usual": {
+            "felony": 4.51,
+            "misdemeanor": 7,
+            "violation": 2.4
+          }
+        },
+        {
+          "precinct": 68,
+          "borough": "BROOKLYN",
+          "predicted": {
+            "felony": 1.54,
+            "misdemeanor": 3.53,
+            "violation": 0.92
+          },
+          "usual": {
+            "felony": 1.54,
+            "misdemeanor": 3.5,
+            "violation": 0.88
+          }
+        },
+        {
+          "precinct": 69,
+          "borough": "BROOKLYN",
+          "predicted": {
+            "felony": 5.4,
+            "misdemeanor": 7.8,
+            "violation": 2.48
+          },
+          "usual": {
+            "felony": 5.14,
+            "misdemeanor": 7.28,
+            "violation": 2.19
+          }
+        },
+        {
+          "precinct": 70,
+          "borough": "BROOKLYN",
+          "predicted": {
+            "felony": 5.48,
+            "misdemeanor": 8.47,
+            "violation": 2.3
+          },
+          "usual": {
+            "felony": 5.44,
+            "misdemeanor": 7.84,
+            "violation": 2.21
+          }
+        },
+        {
+          "precinct": 71,
+          "borough": "BROOKLYN",
+          "predicted": {
+            "felony": 5.93,
+            "misdemeanor": 9.69,
+            "violation": 3.51
+          },
+          "usual": {
+            "felony": 5.63,
+            "misdemeanor": 8.7,
+            "violation": 3.36
+          }
+        },
+        {
+          "precinct": 72,
+          "borough": "BROOKLYN",
+          "predicted": {
+            "felony": 4.22,
+            "misdemeanor": 10.33,
+            "violation": 3.36
+          },
+          "usual": {
+            "felony": 4.17,
+            "misdemeanor": 9.4,
+            "violation": 3.03
+          }
+        },
+        {
+          "precinct": 73,
+          "borough": "BROOKLYN",
+          "predicted": {
+            "felony": 4.56,
+            "misdemeanor": 10.24,
+            "violation": 2.87
+          },
+          "usual": {
+            "felony": 4.18,
+            "misdemeanor": 9.92,
+            "violation": 2.56
+          }
+        },
+        {
+          "precinct": 75,
+          "borough": "BROOKLYN",
+          "predicted": {
+            "felony": 11.71,
+            "misdemeanor": 15.54,
+            "violation": 4.41
+          },
+          "usual": {
+            "felony": 11.18,
+            "misdemeanor": 15.36,
+            "violation": 4
+          }
+        },
+        {
+          "precinct": 76,
+          "borough": "BROOKLYN",
+          "predicted": {
+            "felony": 5.4,
+            "misdemeanor": 10.04,
+            "violation": 2.09
+          },
+          "usual": {
+            "felony": 4.97,
+            "misdemeanor": 9.39,
+            "violation": 1.85
+          }
+        },
+        {
+          "precinct": 77,
+          "borough": "BROOKLYN",
+          "predicted": {
+            "felony": 4.9,
+            "misdemeanor": 9.64,
+            "violation": 3.9
+          },
+          "usual": {
+            "felony": 4.99,
+            "misdemeanor": 9.07,
+            "violation": 3.68
+          }
+        },
+        {
+          "precinct": 78,
+          "borough": "BROOKLYN",
+          "predicted": {
+            "felony": 7.09,
+            "misdemeanor": 9.65,
+            "violation": 3.5
+          },
+          "usual": {
+            "felony": 6.83,
+            "misdemeanor": 8.95,
+            "violation": 3.36
+          }
+        },
+        {
+          "precinct": 79,
+          "borough": "BROOKLYN",
+          "predicted": {
+            "felony": 5.97,
+            "misdemeanor": 7.7,
+            "violation": 3.67
+          },
+          "usual": {
+            "felony": 5.87,
+            "misdemeanor": 7.14,
+            "violation": 3.33
+          }
+        },
+        {
+          "precinct": 81,
+          "borough": "BROOKLYN",
+          "predicted": {
+            "felony": 5.78,
+            "misdemeanor": 9.18,
+            "violation": 3.74
+          },
+          "usual": {
+            "felony": 5.48,
+            "misdemeanor": 8.93,
+            "violation": 3.63
+          }
+        },
+        {
+          "precinct": 83,
+          "borough": "BROOKLYN",
+          "predicted": {
+            "felony": 9.26,
+            "misdemeanor": 11.62,
+            "violation": 5.14
+          },
+          "usual": {
+            "felony": 8.43,
+            "misdemeanor": 10.95,
+            "violation": 4.85
+          }
+        },
+        {
+          "precinct": 84,
+          "borough": "BROOKLYN",
+          "predicted": {
+            "felony": 7.18,
+            "misdemeanor": 11.48,
+            "violation": 4.6
+          },
+          "usual": {
+            "felony": 6.89,
+            "misdemeanor": 10.84,
+            "violation": 4.13
+          }
+        },
+        {
+          "precinct": 88,
+          "borough": "BROOKLYN",
+          "predicted": {
+            "felony": 6.04,
+            "misdemeanor": 7.51,
+            "violation": 3.51
+          },
+          "usual": {
+            "felony": 5.59,
+            "misdemeanor": 7.02,
+            "violation": 3.26
+          }
+        },
+        {
+          "precinct": 90,
+          "borough": "BROOKLYN",
+          "predicted": {
+            "felony": 8.19,
+            "misdemeanor": 11.02,
+            "violation": 4.39
+          },
+          "usual": {
+            "felony": 8.02,
+            "misdemeanor": 9.88,
+            "violation": 4.23
+          }
+        },
+        {
+          "precinct": 94,
+          "borough": "BROOKLYN",
+          "predicted": {
+            "felony": 4.84,
+            "misdemeanor": 7.71,
+            "violation": 2.99
+          },
+          "usual": {
+            "felony": 4.79,
+            "misdemeanor": 7.08,
+            "violation": 2.87
+          }
+        },
+        {
+          "precinct": 100,
+          "borough": "QUEENS",
+          "predicted": {
+            "felony": 4.46,
+            "misdemeanor": 6.79,
+            "violation": 1.56
+          },
+          "usual": {
+            "felony": 4.34,
+            "misdemeanor": 6.49,
+            "violation": 1.5
+          }
+        },
+        {
+          "precinct": 101,
+          "borough": "QUEENS",
+          "predicted": {
+            "felony": 5.29,
+            "misdemeanor": 7.42,
+            "violation": 2.37
+          },
+          "usual": {
+            "felony": 5.03,
+            "misdemeanor": 6.75,
+            "violation": 2.25
+          }
+        },
+        {
+          "precinct": 102,
+          "borough": "QUEENS",
+          "predicted": {
+            "felony": 3.66,
+            "misdemeanor": 6.12,
+            "violation": 2.28
+          },
+          "usual": {
+            "felony": 3.35,
+            "misdemeanor": 6.15,
+            "violation": 2.12
+          }
+        },
+        {
+          "precinct": 103,
+          "borough": "QUEENS",
+          "predicted": {
+            "felony": 6.33,
+            "misdemeanor": 13.49,
+            "violation": 2.57
+          },
+          "usual": {
+            "felony": 5.97,
+            "misdemeanor": 12.33,
+            "violation": 2.42
+          }
+        },
+        {
+          "precinct": 104,
+          "borough": "QUEENS",
+          "predicted": {
+            "felony": 2.73,
+            "misdemeanor": 6.41,
+            "violation": 1.65
+          },
+          "usual": {
+            "felony": 2.66,
+            "misdemeanor": 6.21,
+            "violation": 1.58
+          }
+        },
+        {
+          "precinct": 105,
+          "borough": "QUEENS",
+          "predicted": {
+            "felony": 8.5,
+            "misdemeanor": 19.37,
+            "violation": 3.63
+          },
+          "usual": {
+            "felony": 8.13,
+            "misdemeanor": 17.49,
+            "violation": 3.29
+          }
+        },
+        {
+          "precinct": 106,
+          "borough": "QUEENS",
+          "predicted": {
+            "felony": 2.47,
+            "misdemeanor": 6.13,
+            "violation": 1.66
+          },
+          "usual": {
+            "felony": 2.43,
+            "misdemeanor": 5.56,
+            "violation": 1.5
+          }
+        },
+        {
+          "precinct": 107,
+          "borough": "QUEENS",
+          "predicted": {
+            "felony": 5.83,
+            "misdemeanor": 8.39,
+            "violation": 2.62
+          },
+          "usual": {
+            "felony": 5.93,
+            "misdemeanor": 8.4,
+            "violation": 2.55
+          }
+        },
+        {
+          "precinct": 108,
+          "borough": "QUEENS",
+          "predicted": {
+            "felony": 4.5,
+            "misdemeanor": 6.54,
+            "violation": 3
+          },
+          "usual": {
+            "felony": 4.53,
+            "misdemeanor": 6.3,
+            "violation": 2.74
+          }
+        },
+        {
+          "precinct": 109,
+          "borough": "QUEENS",
+          "predicted": {
+            "felony": 5.16,
+            "misdemeanor": 7.21,
+            "violation": 3.06
+          },
+          "usual": {
+            "felony": 4.92,
+            "misdemeanor": 6.44,
+            "violation": 2.72
+          }
+        },
+        {
+          "precinct": 110,
+          "borough": "QUEENS",
+          "predicted": {
+            "felony": 6.18,
+            "misdemeanor": 9.94,
+            "violation": 2.55
+          },
+          "usual": {
+            "felony": 6.22,
+            "misdemeanor": 9.55,
+            "violation": 2.49
+          }
+        },
+        {
+          "precinct": 111,
+          "borough": "QUEENS",
+          "predicted": {
+            "felony": 2.61,
+            "misdemeanor": 3.73,
+            "violation": 1.26
+          },
+          "usual": {
+            "felony": 2.52,
+            "misdemeanor": 3.34,
+            "violation": 1.2
+          }
+        },
+        {
+          "precinct": 112,
+          "borough": "QUEENS",
+          "predicted": {
+            "felony": 5.88,
+            "misdemeanor": 7.04,
+            "violation": 3.36
+          },
+          "usual": {
+            "felony": 5.74,
+            "misdemeanor": 6.93,
+            "violation": 3.32
+          }
+        },
+        {
+          "precinct": 113,
+          "borough": "QUEENS",
+          "predicted": {
+            "felony": 8.46,
+            "misdemeanor": 11.07,
+            "violation": 4.44
+          },
+          "usual": {
+            "felony": 8.25,
+            "misdemeanor": 10.02,
+            "violation": 4.21
+          }
+        },
+        {
+          "precinct": 114,
+          "borough": "QUEENS",
+          "predicted": {
+            "felony": 3.66,
+            "misdemeanor": 8.17,
+            "violation": 2.04
+          },
+          "usual": {
+            "felony": 3.71,
+            "misdemeanor": 7.93,
+            "violation": 1.82
+          }
+        },
+        {
+          "precinct": 115,
+          "borough": "QUEENS",
+          "predicted": {
+            "felony": 4.96,
+            "misdemeanor": 9.54,
+            "violation": 3.9
+          },
+          "usual": {
+            "felony": 4.87,
+            "misdemeanor": 9.2,
+            "violation": 3.67
+          }
+        },
+        {
+          "precinct": 120,
+          "borough": "STATEN ISLAND",
+          "predicted": {
+            "felony": 8.59,
+            "misdemeanor": 21.43,
+            "violation": 3.87
+          },
+          "usual": {
+            "felony": 8.05,
+            "misdemeanor": 20.4,
+            "violation": 3.81
+          }
+        },
+        {
+          "precinct": 121,
+          "borough": "STATEN ISLAND",
+          "predicted": {
+            "felony": 6.72,
+            "misdemeanor": 9.94,
+            "violation": 3.45
+          },
+          "usual": {
+            "felony": 6.31,
+            "misdemeanor": 9.02,
+            "violation": 3.17
+          }
+        },
+        {
+          "precinct": 122,
+          "borough": "STATEN ISLAND",
+          "predicted": {
+            "felony": 2.73,
+            "misdemeanor": 4.4,
+            "violation": 1.04
+          },
+          "usual": {
+            "felony": 2.69,
+            "misdemeanor": 4.03,
+            "violation": 0.97
+          }
+        },
+        {
+          "precinct": 123,
+          "borough": "STATEN ISLAND",
+          "predicted": {
+            "felony": 3.13,
+            "misdemeanor": 4.55,
+            "violation": 1.17
+          },
+          "usual": {
+            "felony": 2.96,
+            "misdemeanor": 4.29,
+            "violation": 1.11
+          }
+        }
+      ]
+    }
+  ]
+}

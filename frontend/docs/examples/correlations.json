@@ -1,0 +1,114 @@
+{
+  "generatedAt": "2026-11-30T03:00:00Z",
+  "period": {
+    "from": "2016-01-01",
+    "to": "2025-12-31"
+  },
+  "sampleSize": 3653,
+  "correlations": [
+    {
+      "parameter": "temperature_2m",
+      "label": "Temperature",
+      "coefficient": 0.46,
+      "byLevel": {
+        "felony": 0.37,
+        "misdemeanor": 0.49,
+        "violation": 0.43
+      }
+    },
+    {
+      "parameter": "is_day",
+      "label": "Daylight",
+      "coefficient": 0.29,
+      "byLevel": {
+        "felony": 0.21,
+        "misdemeanor": 0.31,
+        "violation": 0.33
+      }
+    },
+    {
+      "parameter": "freezing_level_height",
+      "label": "Freezing level",
+      "coefficient": 0.24,
+      "byLevel": {
+        "felony": 0.18,
+        "misdemeanor": 0.26,
+        "violation": 0.25
+      }
+    },
+    {
+      "parameter": "visibility",
+      "label": "Visibility",
+      "coefficient": 0.12,
+      "byLevel": {
+        "felony": 0.08,
+        "misdemeanor": 0.13,
+        "violation": 0.15
+      }
+    },
+    {
+      "parameter": "relative_humidity_2m",
+      "label": "Humidity",
+      "coefficient": -0.06,
+      "byLevel": {
+        "felony": -0.03,
+        "misdemeanor": -0.07,
+        "violation": -0.08
+      }
+    },
+    {
+      "parameter": "wind_gusts_10m",
+      "label": "Wind gusts",
+      "coefficient": -0.09,
+      "byLevel": {
+        "felony": -0.05,
+        "misdemeanor": -0.1,
+        "violation": -0.12
+      }
+    },
+    {
+      "parameter": "wind_speed_10m",
+      "label": "Wind speed",
+      "coefficient": -0.11,
+      "byLevel": {
+        "felony": -0.06,
+        "misdemeanor": -0.12,
+        "violation": -0.14
+      }
+    },
+    {
+      "parameter": "rain",
+      "label": "Rain",
+      "coefficient": -0.17,
+      "byLevel": {
+        "felony": -0.09,
+        "misdemeanor": -0.19,
+        "violation": -0.24
+      }
+    },
+    {
+      "parameter": "precipitation",
+      "label": "Precipitation",
+      "coefficient": -0.19,
+      "byLevel": {
+        "felony": -0.1,
+        "misdemeanor": -0.21,
+        "violation": -0.26
+      }
+    },
+    {
+      "parameter": "snowfall",
+      "label": "Snowfall",
+      "coefficient": -0.27,
+      "byLevel": {
+        "felony": -0.16,
+        "misdemeanor": -0.3,
+        "violation": -0.33
+      }
+    }
+  ],
+  "insights": [
+    "Warmer days bring more crime in every borough. The effect is strongest for misdemeanors and violations.",
+    "Rain and snow keep numbers down, mostly by reducing violations."
+  ]
+}

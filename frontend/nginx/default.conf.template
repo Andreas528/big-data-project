@@ -1,0 +1,56 @@
+# nginx settings for the dashboard container (copied in by the Dockerfile).
+#
+# The official nginx image replaces the ${...} placeholders below with
+# environment variables when the container starts:
+#   API_UPSTREAM           where the webserver is, e.g. http://webserver:8000
+#                          (no trailing slash and no path)
+#   NGINX_LOCAL_RESOLVERS  Docker's DNS server, filled in automatically because
+#                          the Dockerfile sets NGINX_ENTRYPOINT_LOCAL_RESOLVERS=1
+# Words starting with a plain $ (like $host) are nginx's own variables.
+
+server {
+    listen 80;
+    server_name _;
+    root /usr/share/nginx/html;
+    index index.html;
+
+    gzip on;
+    gzip_types text/css application/javascript application/json application/geo+json image/svg+xml;
+
+    # Look up the webserver's address when a request arrives, not at startup.
+    # That way this container also starts while the webserver is still down;
+    # the dashboard then says it can't reach the webserver and keeps retrying.
+    resolver ${NGINX_LOCAL_RESOLVERS} valid=10s ipv6=off;
+
+    # Requests to /api/... are forwarded to the webserver, /api prefix included.
+    location /api/ {
+        set $api_upstream ${API_UPSTREAM};
+        proxy_pass $api_upstream;
+        proxy_http_version 1.1;
+        proxy_set_header Host $host;
+        proxy_set_header X-Real-IP $remote_addr;
+        proxy_set_header X-Forwarded-For $proxy_add_x_forwarded_for;
+        proxy_set_header X-Forwarded-Proto $scheme;
+        proxy_read_timeout 30s;
+    }
+
+    # Built JavaScript and CSS have a content hash in their names, so browsers
+    # may keep them for a year; a new build gets new names.
+    location /assets/ {
+        add_header Cache-Control "public, max-age=31536000, immutable";
+        try_files $uri =404;
+    }
+
+    # Map boundaries change rarely.
+    location /geo/ {
+        types { application/geo+json geojson; }
+        add_header Cache-Control "public, max-age=86400";
+        try_files $uri =404;
+    }
+
+    # The page itself: always check for a newer version, so deployments show up at once.
+    location / {
+        add_header Cache-Control "no-cache";
+        try_files $uri $uri/ /index.html;
+    }
+}

@@ -1,0 +1,10 @@
+# Things Docker should not copy into the build (they are rebuilt inside it,
+# or are personal settings).
+node_modules
+dist
+.env.local
+.env.*.local
+*.log
+.git
+.vscode
+.idea
