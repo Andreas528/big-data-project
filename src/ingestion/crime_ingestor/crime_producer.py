@@ -11,6 +11,7 @@ TOPIC = os.getenv("TOPIC", "crime")
 KAFKA_SERVER = os.getenv("KAFKA_SERVER", "kafka:9092")
 
 # AVRO
+CSV_PATH = os.getenv("CSV_PATH", "./NYPD_Complaint_Data.csv")
 SCHEMA_PATH = os.getenv("SCHEMA_PATH", "../../schemas/avro/crime_ingestion.json")
 with open(SCHEMA_PATH, "r") as schema_file:
     SCHEMA = schema.parse(schema_file.read())
@@ -41,22 +42,22 @@ def main():
     )
 
     print("Starting Kafka producer...")
+    count = 0
 
     try:
-        with open(
-            "NYPD_Complaint_Data.csv",
-            "r",
-            encoding="utf-8"
-        ) as data:
-
+        with open(CSV_PATH,"r",encoding="utf-8") as data:
             reader = csv.reader(data, delimiter=",")
             next(reader)  # Skip header
 
             for row in reader:
 
+                if len(row) < 34:
+                    print(f"Skipping malformed row {count}: {row}")
+                    continue
+
                 record = {
                     "precinct": int(row[1]) if row[1] else 0,
-                    "borough": borough_mapping.get(row[2].strip(), "UNKNOWN"),
+                    "borough": borough_mapping.get(row[2].strip().upper(), "UNKNOWN"),
                     "date": row[3],
                     "timestamp": row[4],
                     "level_of_offense": row[13].strip(),
@@ -71,12 +72,17 @@ def main():
                 producer.send(
                     TOPIC,
                     value=avro_message
-                )
+                ).get(timeout=10)
+
+                count += 1
+
+                if count % 1000 == 0:
+                    print(f"Sent {count} records")
 
         # Wait until all messages have been delivered
         producer.flush()
 
-        print("Finished sending messages to Kafka!")
+        print(f"Finished! Sent {count} records to Kafka.")
 
     finally:
         producer.close()
