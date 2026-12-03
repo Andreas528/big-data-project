@@ -15,7 +15,6 @@
     {"name": "rain", "type": "float"},
     {"name": "snowfall", "type": "float"},
     {"name": "wind_speed", "type": "float"},
-    {"name": "visibility", "type": "int"},
-    {"name": "is_day", "type": "boolean"}
+    {"name": "visibility", "type": "int"}
   ]
 }
