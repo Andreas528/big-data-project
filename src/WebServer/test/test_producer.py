@@ -18,7 +18,7 @@ schema_str = """
 
 registry = SchemaRegistryClient({"url": "http://localhost:8081"})
 serializer = AvroSerializer(registry, schema_str)
-producer =Producer({"bootstrap.servers": "localhost:9092"})
+producer = Producer({"bootstrap.servers": "localhost:9092"})
 
 for i in range(20):
     event = {"id": f"sensor-{i % 3}", "value": random.uniform(0,100)}
