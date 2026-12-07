@@ -14,4 +14,4 @@ Delete the job to the cluster
 kubectl delete -f src\ingestion\weather_ingestor\weather-ingestor-job.yaml
 
 Get logs from the Job
-kubectl logs -f job\crime-ingestor
+kubectl logs -f job\weather-ingestor
