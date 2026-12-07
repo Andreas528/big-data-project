@@ -1,0 +1,40 @@
+apiVersion: batch/v1
+kind: Job
+
+metadata:
+  name: weather-ingestor
+  namespace: bd-gr-03
+
+spec:
+  backoffLimit: 2
+  ttlSecondsAfterFinished: 3600
+
+  template:
+    metadata:
+      labels:
+        app: weather-ingestor
+
+    spec:
+      restartPolicy: Never
+
+      containers:
+        - name: weather-ingestor
+
+          image: andreas528/weather-ingestor:latest
+          imagePullPolicy: IfNotPresent
+
+          env:
+            - name: TOPIC
+              value: "weather"
+
+            - name: KAFKA_SERVER
+              value: "kafka:9092"
+
+            - name: SCHEMA_REGISTRY_URL
+              value: "http://kafka-schema-registry:8081"
+
+            - name: SCHEMA_PATH
+              value: "/app/schemas/avro/weather_ingestion.json"
+
+            - name: CSV_PATH
+              value: "/app/data/weather_data.csv"

@@ -1,0 +1,17 @@
+NOTE: The commands are made to be run from the command root.
+NOTE: The CSV-file has not been added to Git but the path for it points to the weather_ingestor folder
+NOTE: The image has to pushed and made public on Docker Hub
+
+Build image, tag it and push it to Docker Hub. Remember to make it public
+docker build -f src/ingestion/weather_ingestor/Dockerfile -t weather-ingestor .
+docker tag weather-ingestor:latest USERNAME/weather-ingestor:latest
+docker push USERNAME/weather-ingestor:latest
+
+Apply the job to the cluster
+kubectl apply -f src\ingestion\weather_ingestor\weather-ingestor-job.yaml
+
+Delete the job to the cluster
+kubectl delete -f src\ingestion\weather_ingestor\weather-ingestor-job.yaml
+
+Get logs from the Job
+kubectl logs -f job\crime-ingestor
