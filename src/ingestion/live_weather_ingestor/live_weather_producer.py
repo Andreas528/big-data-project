@@ -1,9 +1,53 @@
 import openmeteo_requests
+import os
+from datetime import datetime
 
 import pandas as pd
 import requests_cache
 from pandas import DataFrame
 from retry_requests import retry
+
+from confluent_kafka import Producer
+from confluent_kafka.serialization import SerializationContext, MessageField
+from confluent_kafka.schema_registry import SchemaRegistryClient
+from confluent_kafka.schema_registry.avro import AvroSerializer
+
+
+# KAFKA
+TOPIC = os.getenv("TOPIC", "weather")
+KAFKA_SERVER = os.getenv("KAFKA_SERVER", "localhost:9092")
+
+# SCHEMA REGISTRY
+SCHEMA_REGISTRY_URL = os.getenv(
+    "SCHEMA_REGISTRY_URL",
+    "http://localhost:8081"
+)
+
+SCHEMA_PATH = os.getenv(
+    "SCHEMA_PATH",
+    "../../schemas/avro/weather_ingestion.json"
+)
+
+# LOAD AVRO SCHEMA
+with open(SCHEMA_PATH, "r", encoding="utf-8") as schema_file:
+    SCHEMA_STR = schema_file.read()
+
+# INITIALIZE SCHEMA REGISTRY CLIENT
+schema_registry_client = SchemaRegistryClient({
+    "url": SCHEMA_REGISTRY_URL
+})
+
+# INITIALIZE AVRO SERIALIZER
+avro_serializer = AvroSerializer(
+    schema_registry_client=schema_registry_client,
+    schema_str=SCHEMA_STR
+)
+
+# INITIALIZE KAFKA PRODUCER
+producer = Producer({
+    "bootstrap.servers": KAFKA_SERVER
+})
+
 
 # Setup the Open-Meteo API client with cache and retry on error
 cache_session = requests_cache.CachedSession('.cache', expire_after=3600)
@@ -30,7 +74,7 @@ borough_mapping = {
     (40.8499, -73.8664): "BRONX"
 }
 
-def ingest_weather() -> dict[str, DataFrame] | None:
+def ingest_weather() -> dict[str, DataFrame] | None:    
     print("Retrieving weather data...")
     responses = openmeteo.weather_api(url, params=params)
 
@@ -67,20 +111,26 @@ def ingest_weather() -> dict[str, DataFrame] | None:
         hourly_wind_gusts_10m = hourly.Variables(6).ValuesAsNumpy()
         hourly_visibility = hourly.Variables(7).ValuesAsNumpy()
 
-        hourly_data = {"date": pd.date_range(
-            start=pd.to_datetime(hourly.Time(), unit="s", utc=True),
-            end=pd.to_datetime(hourly.TimeEnd(), unit="s", utc=True),
-            freq=pd.Timedelta(seconds=hourly.Interval()),
-            inclusive="left"
-        ).tz_convert(response.Timezone().decode()),
-                       "temperature_2m": hourly_temperature_2m,
-                       "relative_humidity_2m": hourly_relative_humidity_2m,
-                       "precipitation_probability": hourly_precipitation_probability,
-                       "rain": hourly_rain,
-                       "snowfall": hourly_snowfall,
-                       "wind_speed_10m": hourly_wind_speed_10m,
-                       "wind_gusts_10m": hourly_wind_gusts_10m,
-                       "visibility": hourly_visibility}
+        timezone = response.Timezone().decode()
+
+        hourly_data = {
+            "latitude": response.Latitude(),
+            "longitude": response.Longitude(),
+            "timezone": timezone,
+            "date": pd.date_range(
+                start=pd.to_datetime(hourly.Time(), unit="s", utc=True),
+                end=pd.to_datetime(hourly.TimeEnd(), unit="s", utc=True),
+                freq=pd.Timedelta(seconds=hourly.Interval()),
+                inclusive="left"
+            ).tz_convert(timezone),
+                    "temperature": hourly_temperature_2m,
+                    "humidity": hourly_relative_humidity_2m,
+                    "precipitation": hourly_precipitation_probability,
+                    "rain": hourly_rain,
+                    "snowfall": hourly_snowfall,
+                    "wind_speed": hourly_wind_speed_10m,
+                    "wind_gusts": hourly_wind_gusts_10m,
+                    "visibility": hourly_visibility}
 
         hourly_dataframe = pd.DataFrame(data=hourly_data)
         print("\nHourly data\n", hourly_dataframe)
@@ -88,12 +138,75 @@ def ingest_weather() -> dict[str, DataFrame] | None:
         borough_weather_mapping[borough] = hourly_dataframe
     return borough_weather_mapping
 
+def delivery_report(err, msg):
+    """Called once for each produced message."""
+    if err is not None:
+        print(f"Message delivery failed: {err}")
+
 def send_weather(borough: str, data: DataFrame) -> None:
     print(f"Sending weather for {borough}")
-    print(data)
+
+    count = 0
+
+    # Convert Pandas DataFrame to a list of dictionaries
+    records = data.to_dict(orient="records")
+
+    for record in records:
+
+        # Add borough information
+        record["borough"] = borough
+
+        # Convert Pandas Timestamp to string
+        timestamp = record["date"]
+        record["date"] = timestamp.date().isoformat()
+        record["timestamp"] = timestamp.isoformat()
+
+        # Convert numeric values to native Python types
+        record["latitude"] = float(record["latitude"])
+        record["longitude"] = float(record["longitude"])
+        record["temperature"] = float(record["temperature"])
+        record["humidity"] = int(record["humidity"])
+        record["precipitation"] = float(record["precipitation"])
+        record["wind_gusts"] = float(record["wind_gusts"])
+        record["rain"] = float(record["rain"])
+        record["snowfall"] = float(record["snowfall"])
+        record["wind_speed"] = float(record["wind_speed"])
+        record["visibility"] = int(record["visibility"])
+
+        # Serialize Python dictionary into Avro
+        avro_message = avro_serializer(
+            record,
+            SerializationContext(TOPIC, MessageField.VALUE)
+        )
+
+        # Send message to Kafka
+        producer.produce(
+            topic=TOPIC,
+            value=avro_message,
+            on_delivery=delivery_report
+        )
+
+        producer.poll(0)
+
+        count += 1
+
+    print(f"Produced {count} messages for {borough}")
+
+    # Ensure all messages are delivered
+    remaining = producer.flush(timeout=120)
+
+    if remaining > 0:
+        raise RuntimeError(
+            f"{remaining} messages were not delivered before timeout."
+        )
 
 if __name__ == "__main__":
-    borough_weather = ingest_weather()
-    if borough_weather:
-        for borough, data in borough_weather.items():
-            send_weather(borough, data)
+    try:
+        borough_weather = ingest_weather()
+        if borough_weather:
+            for borough, data in borough_weather.items():
+                send_weather(borough, data)
+
+    except Exception as error:
+        print(f"Weather ingestion failed: {error}")
+        raise

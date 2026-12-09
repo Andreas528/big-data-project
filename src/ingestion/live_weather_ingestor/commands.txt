@@ -1,0 +1,14 @@
+Build and tag image
+docker build -f ingestion/live_weather_ingestor/Dockerfile -t <USERNAME>/live-weather-ingestor:latest ..
+
+Push image
+docker push <USERNAME>/live-weather-ingestor:latest  
+
+Apply the job and cronjob to the cluster
+kubectl apply -f ingestion/live_weather_ingestor/live_weather_cronjob.yaml                              
+
+Check the pod
+kubectl logs -f job/live-weather-ingestor-startup                                                       
+
+Delete the job and cronjob from the cluster
+kubectl delete -f ingestion/live_weather_ingestor/live_weather_cronjob.yaml   
