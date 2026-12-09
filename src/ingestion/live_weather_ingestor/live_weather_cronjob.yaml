@@ -1,0 +1,86 @@
+# ==========================================
+# STARTUP JOB
+# Runs once when this manifest is applied
+# ==========================================
+
+apiVersion: batch/v1
+kind: Job
+
+metadata:
+  name: live-weather-ingestor-startup
+
+spec:
+  backoffLimit: 2
+
+  template:
+    metadata:
+      labels:
+        app: live-weather-ingestor
+
+    spec:
+      restartPolicy: Never
+
+      containers:
+        - name: live-weather-ingestor
+          image: andreas528/live-weather-ingestor:latest
+          imagePullPolicy: Always
+
+          env:
+            - name: TOPIC
+              value: "weather"
+
+            - name: KAFKA_SERVER
+              value: "kafka:9092"
+
+            - name: SCHEMA_REGISTRY_URL
+              value: "http://kafka-schema-registry:8081"
+
+            - name: SCHEMA_PATH
+              value: "/app/schemas/avro/weather_ingestion.json"
+
+---
+
+# ==========================================
+# CRONJOB
+# Runs every 15 minutes
+# ==========================================
+
+apiVersion: batch/v1
+kind: CronJob
+
+metadata:
+  name: live-weather-ingestor
+
+spec:
+  schedule: "*/15 * * * *"
+  concurrencyPolicy: Forbid
+
+  jobTemplate:
+    spec:
+      backoffLimit: 2
+
+      template:
+        metadata:
+          labels:
+            app: live-weather-ingestor
+
+        spec:
+          restartPolicy: Never
+
+          containers:
+            - name: live-weather-ingestor
+              image: andreas528/live-weather-ingestor:latest
+              imagePullPolicy: Always
+
+              env:
+                - name: TOPIC
+                  value: "weather"
+
+                - name: KAFKA_SERVER
+                  value: "kafka:9092"
+
+                - name: SCHEMA_REGISTRY_URL
+                  value: "http://kafka-schema-registry:8081"
+
+                - name: SCHEMA_PATH
+                  value: "/app/schemas/avro/weather_ingestion.json"
