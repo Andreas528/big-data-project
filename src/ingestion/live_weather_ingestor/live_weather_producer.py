@@ -2,6 +2,7 @@ import openmeteo_requests
 
 import pandas as pd
 import requests_cache
+from pandas import DataFrame
 from retry_requests import retry
 
 # Setup the Open-Meteo API client with cache and retry on error
@@ -29,8 +30,11 @@ borough_mapping = {
     (40.8499, -73.8664): "BRONX"
 }
 
-def ingest_weather():
+def ingest_weather() -> dict[str, DataFrame] | None:
+    print("Retrieving weather data...")
     responses = openmeteo.weather_api(url, params=params)
+
+    borough_weather_mapping = {}
 
     # Process 5 locations
     for response in responses:
@@ -50,7 +54,7 @@ def ingest_weather():
             )
         )
         borough = borough_mapping[closest_coordinate]
-        print(borough)
+        print(f"Borough: {borough}")
 
         # Process hourly data. The order of variables needs to be the same as requested.
         hourly = response.Hourly()
@@ -63,26 +67,33 @@ def ingest_weather():
         hourly_wind_gusts_10m = hourly.Variables(6).ValuesAsNumpy()
         hourly_visibility = hourly.Variables(7).ValuesAsNumpy()
 
-        hourly_data = {
-            "date": pd.date_range(
-                start=pd.to_datetime(hourly.Time(), unit="s", utc=True),
-                end=pd.to_datetime(hourly.TimeEnd(), unit="s", utc=True),
-                freq=pd.Timedelta(seconds=hourly.Interval()),
-                inclusive="left"
-            ).tz_convert(response.Timezone().decode())
-        }
-
-        hourly_data["temperature_2m"] = hourly_temperature_2m
-        hourly_data["relative_humidity_2m"] = hourly_relative_humidity_2m
-        hourly_data["precipitation_probability"] = hourly_precipitation_probability
-        hourly_data["rain"] = hourly_rain
-        hourly_data["snowfall"] = hourly_snowfall
-        hourly_data["wind_speed_10m"] = hourly_wind_speed_10m
-        hourly_data["wind_gusts_10m"] = hourly_wind_gusts_10m
-        hourly_data["visibility"] = hourly_visibility
+        hourly_data = {"date": pd.date_range(
+            start=pd.to_datetime(hourly.Time(), unit="s", utc=True),
+            end=pd.to_datetime(hourly.TimeEnd(), unit="s", utc=True),
+            freq=pd.Timedelta(seconds=hourly.Interval()),
+            inclusive="left"
+        ).tz_convert(response.Timezone().decode()),
+                       "temperature_2m": hourly_temperature_2m,
+                       "relative_humidity_2m": hourly_relative_humidity_2m,
+                       "precipitation_probability": hourly_precipitation_probability,
+                       "rain": hourly_rain,
+                       "snowfall": hourly_snowfall,
+                       "wind_speed_10m": hourly_wind_speed_10m,
+                       "wind_gusts_10m": hourly_wind_gusts_10m,
+                       "visibility": hourly_visibility}
 
         hourly_dataframe = pd.DataFrame(data=hourly_data)
         print("\nHourly data\n", hourly_dataframe)
 
+        borough_weather_mapping[borough] = hourly_dataframe
+    return borough_weather_mapping
+
+def send_weather(borough: str, data: DataFrame) -> None:
+    print(f"Sending weather for {borough}")
+    print(data)
+
 if __name__ == "__main__":
-    ingest_weather()
+    borough_weather = ingest_weather()
+    if borough_weather:
+        for borough, data in borough_weather.items():
+            send_weather(borough, data)
