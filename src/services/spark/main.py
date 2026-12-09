@@ -1,12 +1,12 @@
 from pyspark.sql import SparkSession
 
-from data.load_data import load_data
 from data.prepare_crime_data import prepare_crime_data
 from data.prepare_weather_data import prepare_weather_data
 from data.create_training_data import (
     create_hours,
     create_training_data
 )
+from src.services.spark.data.calculate_historical_data import generate_historical_baseline
 from src.services.spark.models.train_model import train_model
 
 
@@ -49,6 +49,11 @@ def main():
         crime_counts,
         weather_hourly,
         hours
+    )
+
+    historical_baseline = generate_historical_baseline(
+        training_data,
+        output_path="hdfs:///data/processed/historical_baseline/"
     )
 
     model = train_model(training_data)
