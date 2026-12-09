@@ -38,11 +38,11 @@ spec:
 apiVersion: v1
 kind: Service
 metadata:
-  name: webserver
+  name: webserver-svc
 spec:
   selector:
     app: webserver
   ports:
     - name: http
       port: 8000
-      targetPort: http
+      targetPort: 8080
