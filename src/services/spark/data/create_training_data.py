@@ -46,4 +46,12 @@ def create_training_data(spark, crimes, weather, hours):
         .fillna({"crime_count": 0})
     )
 
+    # Calendar columns the model uses (see features/feature_engineering.py)
+    training_data = (
+        training_data
+        .withColumn("hour_of_day", F.hour("hour"))
+        .withColumn("day_of_week", F.dayofweek("hour"))
+        .withColumn("month", F.month("hour"))
+    )
+
     return training_data

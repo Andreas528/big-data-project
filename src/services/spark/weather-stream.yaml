@@ -1,0 +1,52 @@
+# Runs the Kafka weather stream all the time. Kubernetes restarts it if it crashes.
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: weather-stream
+  labels:
+    app: weather-stream
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: weather-stream
+  template:
+    metadata:
+      labels:
+        app: weather-stream
+    spec:
+      containers:
+        - name: weather-stream
+          image: docker.io/mikkelgrove/crime-spark:1.0.0
+          # Only args, not command: the image's own start script has to run first
+          args:
+            - spark-submit
+            - --master
+            - spark://spark-master-svc:7077
+            - --packages
+            - org.apache.spark:spark-sql-kafka-0-10_2.12:3.5.2,org.apache.spark:spark-avro_2.12:3.5.2
+            - --conf
+            - spark.jars.ivy=/tmp/.ivy2
+            - --conf
+            - spark.driver.host=$(POD_IP)
+            - --conf
+            - spark.driver.bindAddress=0.0.0.0
+            - --conf
+            - spark.cores.max=1      # otherwise the stream takes every core and other jobs never start
+            - --driver-memory
+            - 512m
+            - --executor-memory
+            - 512m
+            - /app/streaming/weather_kafka_avro_stream.py
+          env:
+            - name: POD_IP
+              valueFrom:
+                fieldRef:
+                  fieldPath: status.podIP
+          resources:
+            requests:
+              cpu: 100m
+              memory: 768Mi
+            limits:
+              cpu: 500m
+              memory: 1Gi

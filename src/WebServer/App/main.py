@@ -22,6 +22,14 @@ def get_forecast():
         raise HTTPException(status_code=503, detail="Forecast not available yet")
     return forecast
 
+@app.get("/api/correlations")
+def get_correlations():
+    correlations = latest.get("correlations")
+    if correlations is None:
+        raise HTTPException(status_code=503, detail="Correlations not available yet")
+    return correlations
+
+
 @app.get("/api/debug")
 def debug():
     return {"keys": list(latest.keys())}

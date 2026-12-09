@@ -1,7 +1,7 @@
 from pyspark.ml import Pipeline
 from pyspark.ml.regression import RandomForestRegressor
 
-from src.services.spark.features.feature_engineering import create_feature_stages
+from features.feature_engineering import create_feature_stages
 
 
 def train_model(train_data):
@@ -25,7 +25,7 @@ def train_model(train_data):
     #Train the model
     model = pipeline.fit(train_data)
 
-    # Save the complete pipeline
-    model.write().overwrite().save("models/crime_model")
+    # Save the complete pipeline in HDFS, so the prediction job can load it
+    model.write().overwrite().save("hdfs:///models/crime_model")
 
     return model

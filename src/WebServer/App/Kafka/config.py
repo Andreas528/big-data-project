@@ -7,4 +7,4 @@ config = {
 }
 
 schema_registry_url = os.getenv('SCHEMA_REGISTRY_URL', 'http://localhost:8081')
-topic = os.getenv('KAFKA_TOPIC', 'placeholder-topic')
+topic = os.getenv('KAFKA_TOPIC', 'processed')

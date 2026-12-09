@@ -3,8 +3,9 @@ from pyspark.sql import functions as F
 def prepare_crime_data(crime):
     crime_counts = (
         crime
-        .withColumn("hour", F.date_trunc("hour", F.col("date_time")))
-        .groupBy("precinct", "borough","hour", "offense_level")
+        .withColumnRenamed("level_of_offense", "offense_level")
+        .withColumn("hour", F.date_trunc("hour", F.to_timestamp("timestamp")))
+        .groupBy("precinct", "borough", "hour", "offense_level")
         .agg(
             F.count("*").alias("crime_count")
         )
