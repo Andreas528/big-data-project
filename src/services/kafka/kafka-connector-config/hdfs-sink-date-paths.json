@@ -1,0 +1,26 @@
+{
+  "name": "hdfs-sink-date-paths",
+  "config": {
+    "connector.class": "io.confluent.connect.hdfs.HdfsSinkConnector",
+    "tasks.max": "3",
+    "topics": "crime,weather,processed",
+    "hdfs.url": "hdfs://namenode:9000",
+    "flush.size": "100",
+
+    "format.class": "io.confluent.connect.hdfs.avro.AvroFormat",
+    "value.converter": "io.confluent.connect.avro.AvroConverter",
+    "value.converter.schema.registry.url": "http://kafka-schema-registry:8081",
+    "key.converter": "org.apache.kafka.connect.storage.StringConverter",
+
+    "topics.dir": "/",
+    "logs.dir": "/logs",
+
+    "partitioner.class": "io.confluent.connect.storage.partitioner.TimeBasedPartitioner",
+    "path.format": "YYYY/MM/dd",
+    "partition.duration.ms": "86400000",
+    "timezone": "UTC",
+    "locale": "en-US",
+    "timestamp.extractor": "RecordField",
+    "timestamp.field": "date"
+  }
+}

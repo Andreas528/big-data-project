@@ -34,6 +34,14 @@ server {
         proxy_read_timeout 30s;
     }
 
+    # Health check for Kubernetes probes and monitoring. Not logged, so the
+    # probes don't flood `kubectl logs`.
+    location = /healthz {
+        access_log off;
+        default_type text/plain;
+        return 200 "ok\n";
+    }
+
     # Built JavaScript and CSS have a content hash in their names, so browsers
     # may keep them for a year; a new build gets new names.
     location /assets/ {
