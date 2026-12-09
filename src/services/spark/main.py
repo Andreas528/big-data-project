@@ -56,7 +56,7 @@ def main():
         output_path="hdfs:///data/processed/historical_baseline/"
     )
 
-    model = train_model(training_data)
+    train_model(training_data)
 
     spark.stop()
 
