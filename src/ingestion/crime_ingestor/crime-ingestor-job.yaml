@@ -29,7 +29,7 @@ spec:
               value: "kafka:9092"
 
             - name: SCHEMA_REGISTRY_URL
-              value: "kafka-schema-registry:8081"
+              value: "http://kafka-schema-registry:8081"
 
             - name: SCHEMA_PATH
               value: "/app/schemas/avro/crime_ingestion.json"

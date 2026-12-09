@@ -13,7 +13,7 @@ KAFKA_SERVER = os.getenv("KAFKA_SERVER", "kafka:9092")
 # SCHEMA REGISTRY CONFIGURATION
 SCHEMA_REGISTRY_URL = os.getenv(
     "SCHEMA_REGISTRY_URL",
-    "kafka-schema-registry:8081"
+    "http://kafka-schema-registry:8081"
 )
 
 # FILE CONFIGURATION
@@ -90,8 +90,6 @@ def main():
                     "timestamp": row[4],
                     "level_of_offense": (
                         row[13].strip()
-                        if row[13].strip() in {"F", "M", "V"}
-                        else "UNKNOWN"
                     ),
                     "latitude": float(row[32]) if row[32] else 0.0,
                     "longitude": float(row[33]) if row[33] else 0.0
@@ -129,7 +127,7 @@ def main():
         print(f"Finished! Sent {count} records to Kafka.")
 
     finally:
-        producer.flush()
+        producer.flush(timeout=30)
 
 
 if __name__ == "__main__":
