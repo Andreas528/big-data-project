@@ -21,7 +21,7 @@ spec:
         - name: weather-ingestor
 
           image: andreas528/weather-ingestor:latest
-          imagePullPolicy: IfNotPresent
+          imagePullPolicy: Always
 
           env:
             - name: TOPIC

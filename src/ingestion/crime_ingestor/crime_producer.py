@@ -1,5 +1,6 @@
 import csv
 import os
+from datetime import datetime
 
 from confluent_kafka import Producer
 from confluent_kafka.serialization import SerializationContext, MessageField
@@ -80,14 +81,17 @@ def main():
                     print(f"Skipping malformed row: {count}")
                     continue
 
+                # Convert the data and time to match weather data
+                dt = datetime.strptime(row[3] + " " + row[4], "%m/%d/%Y %H:%M:%S")
+
                 record = {
                     "precinct": int(row[1]) if row[1] else 0,
                     "borough": borough_mapping.get(
                         row[2].strip().upper(),
                         "UNKNOWN"
                     ),
-                    "date": row[3],
-                    "timestamp": row[4],
+                    "date": dt.strftime("%Y-%m-%d"),
+                    "timestamp": dt.isoformat(),
                     "level_of_offense": (
                         row[13].strip()
                     ),
