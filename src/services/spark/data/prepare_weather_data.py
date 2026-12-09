@@ -1,4 +1,5 @@
 from pyspark.sql import functions as F
+
 def prepare_weather_data(weather):
     weather_hourly = (
         weather

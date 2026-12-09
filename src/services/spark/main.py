@@ -7,6 +7,8 @@ from data.create_training_data import (
     create_hours,
     create_training_data
 )
+from src.services.spark.models.train_model import train_model
+
 
 def main():
 
@@ -17,10 +19,22 @@ def main():
     )
 
     # Load data
-    crimes, weather = load_data(spark)
+    weather = (
+        spark.read
+        .format("avro")
+        .option("recursiveFileLookup", "true")
+        .load("hdfs:///weather/")
+    )
+
+    crime =(
+        spark.read
+        .format("avro")
+        .option("recursiveFileLookup", "true")
+        .load("hdfs:///crime/")
+    )
 
     # Prepare datasets
-    crime_counts = prepare_crime_data(crimes)
+    crime_counts = prepare_crime_data(crime)
     weather_hourly = prepare_weather_data(weather)
 
     # Create training dataset
@@ -37,8 +51,7 @@ def main():
         hours
     )
 
-    # Continue with feature engineering,
-    # training and evaluation...
+    model = train_model(training_data)
 
     spark.stop()
 

@@ -1,8 +1,8 @@
 from pyspark.sql import functions as F
 
-def prepare_crime_data(crimes):
+def prepare_crime_data(crime):
     crime_counts = (
-        crimes
+        crime
         .withColumn("hour", F.date_trunc("hour", F.col("date_time")))
         .groupBy("precinct", "borough","hour", "offense_level")
         .agg(

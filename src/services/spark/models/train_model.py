@@ -1,9 +1,15 @@
 from pyspark.ml import Pipeline
 from pyspark.ml.regression import RandomForestRegressor
 
+from src.services.spark.features.feature_engineering import create_feature_stages
 
-def train_model(train_data, stages):
 
+def train_model(train_data):
+
+    # Pre-processing stages
+    feature_stages = create_feature_stages()
+
+    # ML model
     rf = RandomForestRegressor(
         featuresCol="features",
         labelCol="crime_count",
@@ -13,8 +19,13 @@ def train_model(train_data, stages):
         seed=42
     )
 
-    pipeline = Pipeline(stages=stages + [rf])
+    #Combine in pipeline
+    pipeline = Pipeline(stages=feature_stages + [rf])
 
+    #Train the model
     model = pipeline.fit(train_data)
+
+    # Save the complete pipeline
+    model.write().overwrite().save("models/crime_model")
 
     return model
