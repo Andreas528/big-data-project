@@ -8,7 +8,7 @@ from confluent_kafka.schema_registry.avro import AvroSerializer
 
 
 # KAFKA
-TOPIC = os.getenv("TOPIC", "weather")
+TOPIC = os.getenv("TOPIC", "historical-weather")
 KAFKA_SERVER = os.getenv("KAFKA_SERVER", "localhost:9092")
 
 # SCHEMA REGISTRY
@@ -20,7 +20,7 @@ SCHEMA_REGISTRY_URL = os.getenv(
 CSV_PATH = os.getenv("CSV_PATH", "./weather_data.csv")
 SCHEMA_PATH = os.getenv(
     "SCHEMA_PATH",
-    "../../schemas/avro/weather_ingestion.json"
+    "../../schemas/avro/historical_weather_ingestion.json"
 )
 
 # LOAD AVRO SCHEMA

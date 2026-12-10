@@ -25,7 +25,7 @@ spec:
 
           env:
             - name: TOPIC
-              value: "weather"
+              value: "historical-weather"
 
             - name: KAFKA_SERVER
               value: "kafka:9092"
@@ -34,7 +34,7 @@ spec:
               value: "http://kafka-schema-registry:8081"
 
             - name: SCHEMA_PATH
-              value: "/app/schemas/avro/weather_ingestion.json"
+              value: "/app/schemas/avro/historical_weather_ingestion.json"
 
             - name: CSV_PATH
               value: "/app/data/weather_data.csv"
