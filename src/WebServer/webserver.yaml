@@ -16,7 +16,7 @@ spec:
     spec:
       containers:
         - name: webserver
-          image: docker.io/mikkelgrove/crime-webserver:1.0.5
+          image: docker.io/mikkelgrove/crime-webserver:1.0.9
           ports:
             - name: http
               containerPort: 8000
@@ -27,6 +27,8 @@ spec:
               value: http://kafka-schema-registry:8081
             - name: KAFKA_TOPIC
               value: processed
+            - name: REPORT_MANAGER_URL
+              value: http://report:8000
           resources:
             requests:
               cpu: 50m

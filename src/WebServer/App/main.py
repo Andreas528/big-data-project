@@ -17,7 +17,7 @@ async def lifespan(app):
 
     app.state.reportMan = httpx.AsyncClient(
         base_url = report_manager_url,
-        timeout = httpx.Timeout(connect=3, read=60, write=10, pool=5)
+        timeout = httpx.Timeout(connect=3, read=110, write=10, pool=5)
     )
     yield
     await app.state.reportMan.aclose()
@@ -31,24 +31,27 @@ def get_forecast():
         raise HTTPException(status_code=503, detail="Forecast not available yet")
     return forecast
 
-@app.get("/api/correlation")
-
-@app.get("/api/report")
+@app.get("/api/report.pdf")
 async def get_report():
     try:
-        resp = await app.state.reportMan.get("/report")
+        resp = await app.state.reportMan.get("/api/report.pdf")
         resp.raise_for_status()
     except httpx.TimeoutException:
         raise HTTPException(504, "Report generation timed out")
-    except httpx.HTTPError:
-        raise HTTPException(502, "Report manager error")
+    except httpx.HTTPStatusError as e:
+        # Pass on the report manager's own message, e.g. "No predictions for the next three days"
+        try:
+            detail = e.response.json()["detail"]
+        except (ValueError, KeyError, TypeError):
+            detail = e.response.text
+        raise HTTPException(e.response.status_code, detail)
     except httpx.RequestError:
         raise HTTPException(503, "Report manager unavailable")
 
     return Response(
         resp.content,
         media_type="application/pdf",
-        headers={"Content-Disposition":'inline; filename= "{resp.filename}"'},
+        headers={"Content-Disposition": 'inline; filename="crime-report.pdf"'},
     )
 
 @app.get("/api/debug")
