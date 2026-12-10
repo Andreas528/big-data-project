@@ -26,6 +26,50 @@ export function newYorkHour(now: Date = new Date()): number {
   return Number(newYorkParts(now).hour) % 24;
 }
 
+/** The moment it is `hour`:00 on `date` in New York, e.g. ("2026-12-10", 14) -> 19:00 UTC. */
+export function newYorkTimeToUtc(date: string, hour: number): Date {
+  const [y, m, d] = date.split('-').map(Number);
+  const wanted = Date.UTC(y, m - 1, d, hour);
+  let t = wanted + 5 * 3_600_000; // New York is 4 or 5 hours behind UTC; correct below
+  for (let i = 0; i < 2; i++) {
+    const p = newYorkParts(new Date(t));
+    t += wanted - Date.UTC(Number(p.year), Number(p.month) - 1, Number(p.day), Number(p.hour) % 24);
+  }
+  return new Date(t);
+}
+
+const hourFormat = new Intl.DateTimeFormat('en-GB', {
+  timeZone: 'America/New_York',
+  hour: '2-digit',
+  minute: '2-digit',
+  hourCycle: 'h23',
+});
+
+/** "14:00": the start of a forecast hour, in New York time. */
+export function hourLabel(timestamp: string | Date): string {
+  return hourFormat.format(typeof timestamp === 'string' ? new Date(timestamp) : timestamp);
+}
+
+/** "14:00–15:00" */
+export function hourRange(timestamp: string): string {
+  const start = new Date(timestamp);
+  return `${hourLabel(start)}–${hourLabel(new Date(start.getTime() + 3_600_000))}`;
+}
+
+/** The hour that contains `now`: the last one that has started, or the first if none has yet. */
+export function currentHourIndex(timestamps: readonly string[], now: Date = new Date()): number {
+  let index = 0;
+  timestamps.forEach((t, i) => {
+    if (Date.parse(t) <= now.getTime()) index = i;
+  });
+  return index;
+}
+
+/** For use inside sentences: "at 14:00 today", "at 14:00 on Friday" */
+export function hourPhrase(timestamp: string, date: string, today: string): string {
+  return `at ${hourLabel(timestamp)} ${dayPhrase(date, today)}`;
+}
+
 function toUtc(date: string): Date {
   const [y, m, d] = date.split('-').map(Number);
   return new Date(Date.UTC(y, m - 1, d));

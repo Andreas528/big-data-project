@@ -26,7 +26,7 @@ import {
  */
 
 /** Extra space at the bottom so the legend doesn't cover Staten Island. */
-const FIT_OPTIONS: L.FitBoundsOptions = { paddingTopLeft: [16, 16], paddingBottomRight: [16, 150] };
+const FIT_OPTIONS: L.FitBoundsOptions = { paddingTopLeft: [16, 16], paddingBottomRight: [16, 130] };
 
 interface CrimeMapProps {
   precincts: AreaCollection | null;
@@ -36,8 +36,8 @@ interface CrimeMapProps {
   scale: ColorScale;
   selectedKey: string | null;
   onSelect: (key: string | null) => void;
-  /** "today", "tomorrow", "on Friday": used in tooltips. */
-  dayPhrase: string;
+  /** "at 14:00 today", "at 14:00 on Friday": used in tooltips. */
+  timePhrase: string;
   levelsLabel: string;
   /** Any string that changes whenever the areas must be repainted. */
   paintKey: string;
@@ -91,7 +91,7 @@ function AreaLayer({
   scale,
   selectedKey,
   onSelect,
-  dayPhrase,
+  timePhrase,
   levelsLabel,
 }: CrimeMapProps & { areas: AreaCollection }) {
   const style = (feature?: AreaFeature): PathOptions => {
@@ -110,7 +110,7 @@ function AreaLayer({
   const onEachFeature = (feature: AreaFeature, layer: Layer) => {
     const key = feature.properties.key;
     const path = layer as L.Path;
-    layer.bindTooltip(tooltipHtml(feature, rowsByKey.get(key), dayPhrase, levelsLabel), {
+    layer.bindTooltip(tooltipHtml(feature, rowsByKey.get(key), timePhrase, levelsLabel), {
       sticky: true,
       direction: 'top',
       offset: [0, -14],
@@ -141,12 +141,12 @@ function escapeHtml(text: string): string {
 }
 
 /** Leaflet tooltips take an HTML string. All text is escaped first. */
-function tooltipHtml(feature: AreaFeature, row: AreaRow | undefined, dayPhrase: string, levelsLabel: string): string {
+function tooltipHtml(feature: AreaFeature, row: AreaRow | undefined, timePhrase: string, levelsLabel: string): string {
   const p = feature.properties;
   const title = escapeHtml(p.precinct !== null ? precinctName(p.precinct) : boroughName(p.borough));
   const subtitle = escapeHtml(p.precinct !== null ? boroughName(p.borough) : 'Borough');
   const head = `<div class="tt-head"><strong>${title}</strong><span>${subtitle}</span></div>`;
-  if (!row) return `${head}<div class="tt-empty">No prediction for this area ${escapeHtml(dayPhrase)}.</div>`;
+  if (!row) return `${head}<div class="tt-empty">No prediction for this area ${escapeHtml(timePhrase)}.</div>`;
 
   const levels = (
     [
@@ -157,13 +157,13 @@ function tooltipHtml(feature: AreaFeature, row: AreaRow | undefined, dayPhrase: 
   )
     .map(
       ([label, level]) =>
-        `<tr><th>${label}</th><td>${fmt.count(row.predictedByLevel[level])}</td><td>${fmt.count(row.usualByLevel[level])}</td></tr>`,
+        `<tr><th>${label}</th><td>${fmt.amount(row.predictedByLevel[level])}</td><td>${fmt.amount(row.usualByLevel[level])}</td></tr>`,
     )
     .join('');
 
   return `${head}
-    <div class="tt-value"><b>${fmt.count(row.predicted)}</b> crimes expected ${escapeHtml(dayPhrase)}</div>
-    <div class="tt-change">${escapeHtml(fmt.describeChange(row.change))}, usual is ${fmt.count(row.usual)}</div>
+    <div class="tt-value"><b>${fmt.amount(row.predicted)}</b> crimes expected ${escapeHtml(timePhrase)}</div>
+    <div class="tt-change">${escapeHtml(fmt.describeChange(row.change))}, usual is ${fmt.amount(row.usual)}</div>
     <table class="tt-levels"><thead><tr><th></th><th>Expected</th><th>Usual</th></tr></thead><tbody>${levels}</tbody></table>
     <div class="tt-note">${escapeHtml(levelsLabel)} counted. Click for details.</div>`;
 }

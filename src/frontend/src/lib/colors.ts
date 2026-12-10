@@ -56,23 +56,40 @@ export function niceChangeExtent(maxAbsChange: number): number {
   return Math.min(50, Math.max(10, steps)) / 100;
 }
 
+/**
+ * The value below which `share` of the values lie (0.9 = 90th percentile).
+ * Used for the colour scale, so a few tiny areas with a huge percentage
+ * (1 crime instead of 0.5 = +100%) don't wash out every other colour.
+ */
+export function quantile(values: number[], share: number): number {
+  if (values.length === 0) return 0;
+  const sorted = [...values].sort((a, b) => a - b);
+  return sorted[Math.min(sorted.length - 1, Math.floor(share * sorted.length))];
+}
+
+/** The diverging colour for a change from usual; extent 0.2 = strongest colours at ±20%. */
+export function changeColor(change: number | null, extent: number): string {
+  if (change === null) return NO_DATA_COLOR;
+  return interpolate(change < 0 ? BELOW_USUAL : ABOVE_USUAL, Math.abs(change) / extent);
+}
+
 /** extent 0.2 means the strongest colours are reached at -20% and +20%. */
 export function changeScale(extent: number): ColorScale {
   const pct = Math.round(extent * 100);
   return {
     mode: 'change',
     color(row) {
-      if (!row || row.change === null) return NO_DATA_COLOR;
-      const t = Math.abs(row.change) / extent;
-      return interpolate(row.change < 0 ? BELOW_USUAL : ABOVE_USUAL, t);
+      return row ? changeColor(row.change, extent) : NO_DATA_COLOR;
     },
     gradient: `linear-gradient(to right, ${[...BELOW_USUAL].reverse().join(', ')}, ${ABOVE_USUAL.slice(1).join(', ')})`,
     ticks: [`−${pct}%`, 'Usual', `+${pct}%`],
   };
 }
 
+/** Hourly numbers per precinct are small (0.4 crimes), so below 10 the scale uses halves. */
 export function countScale(max: number): ColorScale {
-  const top = Math.max(1, Math.ceil(max));
+  const top = max >= 10 ? Math.ceil(max) : Math.max(0.5, Math.ceil(max * 2) / 2);
+  const tick = (n: number) => (top >= 10 ? String(Math.round(n)) : String(Math.round(n * 100) / 100));
   return {
     mode: 'count',
     color(row) {
@@ -80,6 +97,6 @@ export function countScale(max: number): ColorScale {
       return interpolate(EXPECTED, row.predicted / top);
     },
     gradient: `linear-gradient(to right, ${EXPECTED.join(', ')})`,
-    ticks: ['0', String(Math.round(top / 2)), String(top)],
+    ticks: ['0', tick(top / 2), tick(top)],
   };
 }

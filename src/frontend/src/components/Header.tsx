@@ -33,7 +33,6 @@ export function Header({
   units,
   onUnitsChange,
   onOpenReport,
-  reportDisabled,
 }: {
   status: DataStatus;
   nextRefreshAt: Date | null;
@@ -41,8 +40,8 @@ export function Header({
   onRefresh: () => void;
   units: Units;
   onUnitsChange: (units: Units) => void;
+  /** Opens the report PDF from the report service. */
   onOpenReport: () => void;
-  reportDisabled: boolean;
 }) {
   return (
     <header className="app-header">
@@ -75,8 +74,8 @@ export function Header({
         >
           <RefreshCw size={16} className={refreshing ? 'spin' : undefined} aria-hidden="true" />
         </button>
-        <button type="button" className="button button-primary" onClick={onOpenReport} disabled={reportDisabled}>
-          <FileText size={16} aria-hidden="true" /> Create report
+        <button type="button" className="button button-primary" onClick={onOpenReport}>
+          <FileText size={16} aria-hidden="true" /> Report (PDF)
         </button>
       </div>
     </header>

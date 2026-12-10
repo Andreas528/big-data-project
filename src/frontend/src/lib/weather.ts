@@ -1,4 +1,4 @@
-import type { DailyWeather } from '../api/types';
+import type { DailyWeather, HourWeather } from '../api/types';
 
 export type WeatherKind = 'clear' | 'partly' | 'cloudy' | 'fog' | 'drizzle' | 'rain' | 'snow' | 'storm';
 
@@ -39,4 +39,19 @@ export function describeDay(weather: DailyWeather): WeatherSummary {
   if (weather.precipitationSum >= 2) return { kind: 'rain', label: 'Rain' };
   if (weather.precipitationSum > 0.2) return { kind: 'drizzle', label: 'Light rain' };
   return { kind: 'partly', label: 'Dry' };
+}
+
+/** One hour's weather type, guessed from rain, snow and visibility (Spark sends no weather code). */
+export function describeHour(weather: HourWeather): WeatherSummary {
+  if (weather.snowfall > 0.05) return { kind: 'snow', label: weather.snowfall >= 1 ? 'Snow' : 'Light snow' };
+  if (weather.precipitation >= 4) return { kind: 'rain', label: 'Heavy rain' };
+  if (weather.precipitation >= 1) return { kind: 'rain', label: 'Rain' };
+  if (weather.precipitation >= 0.1) return { kind: 'drizzle', label: 'Light rain' };
+  if (weather.visibility < 1000) return { kind: 'fog', label: 'Fog' };
+  return { kind: 'partly', label: 'Dry' };
+}
+
+/** Roughly dark in New York: before 07:00 or from 17:00 (good enough for picking an icon). */
+export function isNightHour(hour: number): boolean {
+  return hour < 7 || hour >= 17;
 }

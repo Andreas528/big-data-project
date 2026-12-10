@@ -17,7 +17,7 @@ spec:
           restartPolicy: Never
           containers:
             - name: predict
-              image: docker.io/mikkelgrove/crime-spark:1.0.4
+              image: docker.io/mikkelgrove/crime-spark:1.0.5
               # Only args, not command: the image's own start script has to run first
               args:
                 - spark-submit

@@ -3,29 +3,31 @@
 This guide picks up when your webserver exists (or is being built). It covers:
 
 1. [How the frontend and the webserver fit together](#how-they-fit-together)
-2. [Step 1: Make the webserver send the two responses](#step-1-make-the-webserver-send-the-two-responses)
+2. [Step 1: Make the webserver serve the forecast and the report](#step-1-make-the-webserver-serve-the-forecast-and-the-report)
 3. [Step 2: Test the frontend against a fake webserver (optional)](#step-2-test-the-frontend-against-a-fake-webserver-optional)
 4. [Step 3: Point the frontend at your webserver](#step-3-point-the-frontend-at-your-webserver)
 5. [Step 4: Fix what the red banner tells you](#step-4-fix-what-the-red-banner-tells-you)
 6. [Step 5: Deploy](#step-5-deploy) (Docker Compose, served by the webserver, or separate servers)
 7. [Step 6: Check before the demo](#step-6-check-before-the-demo)
 
-The exact JSON format is in [API.md](API.md). Complete example responses are
-in [examples/](examples/).
+The exact JSON format (and the Avro schema) is in [API.md](API.md). An example
+response is in [examples/](examples/).
 
 ---
 
 ## How they fit together
 
-In your architecture the frontend only ever talks to the webserver. AVRO,
+In your architecture the frontend only ever talks to the webserver. Avro,
 Kafka, Redis and Hive stay behind it:
 
 ```
-                       Kafka (AVRO)          Report Manager (Hive + Redis)
-                            │                            │
-                            ▼                            ▼
- Browser ──HTTP──>  [ proxy ] ──>  Webserver  ── GET /api/forecast      (every 5 min)
- (this app)                                    ── GET /api/correlations  (every hour)
+                    Spark ──crime_prediction (Avro)──> Kafka
+                                                         │
+                                                         ▼
+ Browser ──HTTP──>  [ proxy ] ──>  Webserver  ── GET /api/forecast     (every 5 min)
+ (this app)                           │       ── GET /api/report.pdf   (when asked)
+                                      ▼
+                         Report service (Hive + Redis)
 ```
 
 The browser calls `/api/...` **on the same address the page came from**. Something in
@@ -42,77 +44,88 @@ first two setups, and there's no URL to change between environments.
 
 ---
 
-## Step 1: Make the webserver send the two responses
+## Step 1: Make the webserver serve the forecast and the report
 
-The webserver needs two `GET` endpoints that return JSON:
+The webserver needs two `GET` endpoints:
 
 | Endpoint | What | Fetched |
 | --- | --- | --- |
-| `/api/forecast` | Predictions per precinct for today and the next two days, the daily weather forecast and the live weather | Every 5 minutes |
-| `/api/correlations` | Correlation between each weather parameter and crime | Once an hour |
+| `/api/forecast` | The newest `crime_prediction` record from Kafka, as JSON | Every 5 minutes |
+| `/api/report.pdf` | The PDF from the report service, passed on | When someone presses **Report (PDF)** |
 
-Field by field, in [API.md](API.md). Where each part probably comes from in
-your architecture:
+Field by field, in [API.md](API.md).
 
-| Field | Comes from |
-| --- | --- |
-| `days[].areas[].predicted` | MLlib predictions from the Spark Streaming job, published to Kafka (AVRO) |
-| `days[].areas[].usual` | Historical average per precinct for that weekday and season: a batch query in Hive, cached in Redis by the Report Manager |
-| `days[].weather` | The Open-Meteo daily forecast that the predictions were made from |
-| `liveWeather` | The newest message on the live weather Kafka topic |
-| `liveWeather.impact` | Spark: the prediction with the live weather compared with the prediction from the forecast alone |
-| `generatedAt` | When Spark produced the predictions (not when the webserver answered) |
-| `/api/correlations` | A batch job over the historical crime and weather data, via the Report Manager |
-
-A minimal shape for the webserver, in Python with FastAPI (other frameworks
-work the same way):
+**The Kafka consumer** keeps the newest record. In `Kafka/consumer.py`,
+`process_message` saves every record under the key `"forecast"` (Spark's
+messages don't need a key), and ignores a record that is older than the one it
+already has:
 
 ```python
-# webserver/app.py (a sketch: your Kafka and Redis code goes where the comments are)
-from fastapi import FastAPI
+def process_message(message):
+    data = decode(message)
+    if data is None:
+        return
 
-app = FastAPI()
-
-# Kept up to date by a background Kafka consumer (e.g. confluent-kafka + fastavro)
-# whenever Spark publishes new predictions or live weather arrives.
-latest_forecast = None
-
-@app.get("/api/forecast")
-def forecast():
-    return latest_forecast            # a dict shaped like docs/examples/forecast.json
-
-@app.get("/api/correlations")
-def correlations():
-    return report_manager_correlations()   # e.g. read from Redis
+    # Each message is one crime_prediction record from Spark (3 days x 24 hours).
+    # Keep only the newest one, under the key "forecast".
+    current = latest.get("forecast")
+    if current is None or data["generated_at"] >= current["generated_at"]:
+        save("forecast", data)
 ```
 
-`docs/examples/fake_webserver.py` is a complete, runnable version of this that
-serves the example files.
+(`latest` and `save` come from `Kafka/store.py`.)
+
+**The endpoints**, in the webserver's `main.py` (FastAPI):
+
+```python
+@app.get("/api/forecast")
+def get_forecast():
+    """The newest crime_prediction record from Spark, as JSON (same fields as the Avro schema)."""
+    forecast = latest.get("forecast")
+    if forecast is None:
+        raise HTTPException(status_code=503, detail="No prediction from Spark has arrived yet")
+    return forecast
+
+
+@app.get("/api/report.pdf")
+def get_report_pdf():
+    """Asks the report service (which queries Hive) for the PDF and passes it on."""
+    try:
+        with urllib.request.urlopen(f"{REPORT_URL}/api/report.pdf", timeout=120) as response:
+            pdf = response.read()
+    except urllib.error.HTTPError as e:
+        raise HTTPException(status_code=e.code, detail=e.read().decode(errors="replace"))
+    except urllib.error.URLError as e:
+        raise HTTPException(status_code=503, detail=f"Report service not reachable: {e.reason}")
+    return Response(pdf, media_type="application/pdf",
+                    headers={"Content-Disposition": 'inline; filename="crime-report.pdf"'})
+```
+
+with `REPORT_URL = os.getenv("REPORT_URL", "http://report:8000")`.
+`docs/examples/fake_webserver.py` is a runnable stand-in with the same two
+endpoints.
 
 Points that trip people up:
 
-- **Field names are camelCase** (`generatedAt`, `tempMax`), not the
-  snake_case Python and AVRO usually use. Rename when you build the response.
-  If you forget, the banner says so: `found "generated_at": use camelCase`.
-- **Numbers must be JSON numbers**, not strings (`12.4`, not `"12.4"`).
-  Values from pandas or NumPy may need `float(...)` / `int(...)` first.
-- **No `NaN`.** It isn't valid JSON. Send `null` (for optional fields) or
-  leave the field out. FastAPI refuses to send `NaN` (500 error); Flask sends
-  it and the browser can't read it.
-- **Dates** are `"YYYY-MM-DD"` in New York time; **timestamps** are ISO 8601,
-  ideally UTC with a `Z`: `"2026-12-02T17:25:00Z"`.
-- **Units** are metric (°C, mm, cm, km/h), as Open-Meteo sends them. The
-  frontend converts to °F/inches/mph itself.
+- **Don't rename anything.** The frontend expects the Avro field names
+  (`generated_at`, `offense_levels`). FastAPI turns the decoded record into
+  JSON as it is, including the timestamps and dates.
+- **No `NaN`.** It isn't valid JSON, and FastAPI answers 500 instead. If the
+  model can produce `NaN`, replace it with 0 in Spark.
 - **Precinct numbers** must match the map: the 77 precincts in
-  `public/geo/precincts.geojson`. Rows for other numbers are ignored on the
-  precinct map (they still count in the borough view).
+  `public/geo/precincts.geojson`. Other numbers don't show on the precinct map
+  (they still count in the borough view).
+- **After a restart** the webserver has no forecast until it has read a
+  message. With `'enable.auto.commit': False` in `Kafka/config.py` it reads the
+  topic from the start again each time, so it has the newest one within seconds.
 
 ---
 
 ## Step 2: Test the frontend against a fake webserver (optional)
 
 Before your webserver is finished, you can check the frontend's "live" mode
-with a small fake webserver that serves the example files. You need Python 3.
+with a small fake webserver: it serves the example forecast (moved to today)
+and a placeholder PDF for the report button. You need Python 3.
 
 ```bash
 cd your-project/frontend
@@ -176,13 +189,14 @@ what's wrong. The common messages:
 | "The proxy in front of the webserver answered 502 Bad Gateway" | The webserver isn't running, or not on that address/port | Start it; check `API_PROXY_TARGET` (dev) or `API_UPSTREAM` (Docker) |
 | "Could not reach ..." | Same, or `VITE_API_BASE_URL` points somewhere unreachable or without CORS | Leave `VITE_API_BASE_URL` empty and use the proxy |
 | "/api/forecast answered 404" | The webserver has no route with exactly that path | Serve `/api/forecast` including the `/api` prefix |
+| "/api/forecast answered 503" | The webserver runs, but no `crime_prediction` record has arrived from Kafka yet | Check that Spark publishes, and the webserver's topic (`KAFKA_TOPIC`) |
 | "/api/forecast answered 500" | The webserver crashed while answering | Read the webserver's log; FastAPI gives a 500 for `NaN` values |
 | "did not return valid JSON" + "contains NaN" | `NaN` or `Infinity` in the response | Replace them with `null` or drop the field |
 | "did not return valid JSON" + "The response is HTML" | The request reached a web page instead of the API | Check the path and the proxy settings |
-| "...different format than the frontend expects" | One or more fields are wrong; each is listed, e.g. `days[0].areas[2].predicted.felony: expected number, received string` | Fix exactly those fields; compare with `docs/examples/forecast.json` |
-| `generatedAt: ... received undefined (found "generated_at": use camelCase ...)` | snake_case field names | Rename to camelCase |
-| `days[1].areas[0].borough: must be one of MANHATTAN, BRONX, ...` | An unknown borough name | Use one of the five names (any letter case; "The Bronx" is fine too) |
-| Yellow: "The newest predictions were made at ..." | The webserver answers, but `generatedAt` is older than 15 minutes | New predictions aren't arriving: check the Spark job and Kafka. Or the webserver sets `generatedAt` wrongly |
+| "...different format than the frontend expects" | One or more fields are wrong; each is listed, e.g. `days[0].hours[3].boroughs[1].precincts[2].offense_levels[0].predicted: expected number, received string` | Fix exactly those fields; compare with `docs/examples/forecast.json` and the Avro schema in API.md |
+| `generated_at: ... (found "generatedAt": use the Avro name, "generated_at")` | The webserver renamed the fields | Send the record as it is |
+| `...borough: must be MANHATTAN, BROOKLYN, STATEN_ISLAND, QUEENS, BRONX or UNKNOWN` | An unknown borough name | Use the Avro enum's names (any letter case) |
+| Yellow: "The newest predictions were made at ..." | The webserver answers, but `generated_at` is older than 15 minutes | New predictions aren't arriving: check the Spark job and Kafka |
 
 While there's an error, the dashboard keeps showing the last good data (if it
 had any) and tries again every 30 seconds, plus a **Try again now** button.
@@ -344,10 +358,10 @@ can't proxy.
 
 - [ ] The header says **Live**, not "Demo data" (a build defaults to live; check `.env.local` isn't forcing mock in dev).
 - [ ] The Network tab shows a new `forecast` request every 5 minutes (NF1).
-- [ ] When Spark produces new predictions, `generatedAt` changes and the map updates by itself within 5 minutes.
+- [ ] When Spark produces new predictions, `generated_at` changes and the map updates by itself within 5 minutes.
+- [ ] Drag the time slider and press ▶: the map changes every hour, and the hours are New York time.
 - [ ] Stop the Spark job: after 15 minutes the yellow "newest predictions were made at..." warning appears. Start it again: the warning goes away.
 - [ ] Stop the webserver: the red banner appears and the last data stays visible; start it again and press **Try again now**.
 - [ ] Hover and click a few precincts; the numbers match what Spark produced.
-- [ ] **Create report** → **Print or save as PDF** produces a clean report (F4).
-- [ ] The correlations panel shows your real numbers (F3).
+- [ ] **Report (PDF)** shows the report from the report service, and **Download PDF** saves it (F4).
 - [ ] Try it on a phone (`npm run dev -- --host`, or the Docker address from another device).

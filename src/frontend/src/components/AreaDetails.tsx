@@ -11,6 +11,8 @@ import { ChangeBadge } from './common';
 /** The card that opens on the map when you click an area. */
 export function AreaDetails({
   row,
+  hourRow,
+  hourText,
   series,
   days,
   activeDay,
@@ -18,7 +20,12 @@ export function AreaDetails({
   onSelectDay,
   onClose,
 }: {
+  /** The area on the selected day (all 24 hours). */
   row: AreaRow;
+  /** The area in the hour the time slider is on. */
+  hourRow: AreaRow | null;
+  /** "14:00–15:00" */
+  hourText: string;
   /** The same area on every forecast day (null if missing that day). */
   series: (AreaRow | null)[];
   days: DayForecast[];
@@ -54,6 +61,12 @@ export function AreaDetails({
       <p className="details-sub">
         <ChangeBadge change={row.change} /> vs. usual of {fmt.count(row.usual)}
       </p>
+      {hourRow && (
+        <p className="details-hour">
+          <span>{hourText}:</span> <b>{fmt.amount(hourRow.predicted)}</b> expected
+          <ChangeBadge change={hourRow.change} />
+        </p>
+      )}
 
       <table className="data-table">
         <caption>Next days</caption>

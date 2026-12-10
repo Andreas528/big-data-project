@@ -137,10 +137,18 @@ code {
 }
 
 .map-area {
-  position: relative;
+  display: flex;
+  flex-direction: column;
   min-height: 0;
   overflow: hidden;
   background: var(--map-bg);
+}
+
+/* The map and everything that floats on it (legend, details card, messages). */
+.map-stage {
+  position: relative;
+  flex: 1;
+  min-height: 0;
 }
 
 .map {
@@ -718,6 +726,22 @@ code {
   color: var(--ink-2);
 }
 
+.details-hour {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 4px 8px;
+  margin-top: 8px;
+  padding: 6px 8px;
+  border-radius: 6px;
+  background: var(--raised);
+  font-size: 13px;
+}
+
+.details-hour span:first-child {
+  color: var(--ink-2);
+}
+
 /* ---------- Right column ---------- */
 
 .panel {
@@ -881,7 +905,7 @@ code {
   font-size: 11.5px;
 }
 
-/* Live weather */
+/* Weather this hour */
 .live-now {
   display: grid;
   grid-template-columns: auto 1fr;
@@ -931,50 +955,8 @@ code {
   text-align: right;
 }
 
-.impact {
+.weather-table {
   margin-top: 14px;
-  padding: 10px 12px;
-  border: 1px solid var(--hairline);
-  border-radius: 8px;
-  background: var(--page);
-}
-
-.impact h3 {
-  margin-bottom: 6px;
-  color: var(--ink-2);
-  font-size: 12.5px;
-  font-weight: 600;
-}
-
-.impact-main {
-  display: flex;
-  align-items: baseline;
-  gap: 10px;
-  font-size: 13px;
-}
-
-.impact-main .change {
-  flex: none;
-  font-size: 16px;
-}
-
-.impact-drivers {
-  display: grid;
-  gap: 4px;
-  margin: 8px 0 0;
-  padding: 0;
-  list-style: none;
-  font-size: 13px;
-}
-
-.impact-drivers li {
-  display: flex;
-  justify-content: space-between;
-  color: var(--ink-2);
-}
-
-.impact-drivers .num {
-  color: var(--ink);
 }
 
 /* Insights */
@@ -1216,86 +1198,6 @@ code {
   text-align: right;
 }
 
-/* Correlations (diverging bars around zero) */
-.corr-scale {
-  display: flex;
-  justify-content: space-between;
-  margin: 0 56px 4px 122px;
-  color: var(--ink-2);
-  font-size: 11.5px;
-}
-
-.corr-list {
-  display: grid;
-  gap: 2px;
-  margin: 0;
-  padding: 0;
-  list-style: none;
-}
-
-.corr-row {
-  display: grid;
-  grid-template-columns: 110px minmax(0, 1fr) 44px;
-  align-items: center;
-  gap: 8px;
-  padding: 4px;
-  border-radius: 6px;
-  font-size: 13px;
-}
-
-.corr-row:hover,
-.corr-row:focus-visible {
-  background: var(--raised);
-}
-
-.corr-track {
-  position: relative;
-  height: 12px;
-}
-
-.corr-zero {
-  position: absolute;
-  top: -3px;
-  bottom: -3px;
-  left: 50%;
-  width: 1px;
-  background: var(--axis);
-}
-
-.corr-bar {
-  position: absolute;
-  top: 2px;
-  height: 8px;
-}
-
-.corr-bar-pos {
-  border-radius: 0 4px 4px 0;
-  background: var(--above);
-}
-
-.corr-bar-neg {
-  border-radius: 4px 0 0 4px;
-  background: var(--below);
-}
-
-.corr-value {
-  font-variant-numeric: tabular-nums;
-  text-align: right;
-}
-
-.corr-detail {
-  display: none;
-  grid-column: 1 / -1;
-  padding: 2px 0 4px;
-  color: var(--ink-2);
-  font-size: 12px;
-}
-
-.corr-row:hover .corr-detail,
-.corr-row:focus .corr-detail {
-  display: block;
-}
-
 .error-details {
   margin: 6px 0 0;
   padding-left: 18px;
@@ -1303,15 +1205,7 @@ code {
   font-size: 12.5px;
 }
 
-.corr-insights {
-  display: grid;
-  gap: 4px;
-  margin: 10px 0 0;
-  padding-left: 18px;
-  font-size: 13px;
-}
-
-/* ---------- Report (F4): a white page on top of the dashboard ---------- */
+/* ---------- Report (F4): the PDF from the report service, on top of the dashboard ---------- */
 
 body.report-open {
   overflow: hidden;
@@ -1321,175 +1215,295 @@ body.report-open {
   position: fixed;
   inset: 0;
   z-index: 3000;
-  overflow-y: auto;
-  padding: 64px 16px 48px;
+  display: flex;
+  padding: 24px;
   background: rgba(6, 10, 18, 0.8);
 }
 
-.report-actions {
-  position: fixed;
-  top: 12px;
-  right: 16px;
-  z-index: 3001;
+.report-window {
   display: flex;
+  flex-direction: column;
+  width: 100%;
+  max-width: 1000px;
+  margin: 0 auto;
+  overflow: hidden;
+  border: 1px solid var(--hairline);
+  border-radius: 10px;
+  background: var(--surface);
+  box-shadow: 0 20px 60px rgba(0, 0, 0, 0.5);
+}
+
+.report-bar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  padding: 10px 12px 10px 18px;
+  border-bottom: 1px solid var(--hairline);
+}
+
+.report-bar h2 {
+  font-size: 15px;
+  font-weight: 650;
+}
+
+.report-bar-actions {
+  display: flex;
+  flex-wrap: wrap;
   align-items: center;
   gap: 8px;
 }
 
-.report-actions .icon-button {
-  background: var(--raised);
+.report-bar-actions a.button {
   color: var(--ink);
+  text-decoration: none;
 }
 
-.report {
-  max-width: 880px;
-  margin: 0 auto;
-  padding: 48px 56px;
-  border-radius: 4px;
-  background: #ffffff;
-  box-shadow: 0 20px 60px rgba(0, 0, 0, 0.5);
-  color: #191919;
-  font-size: 14px;
-  line-height: 1.5;
+.report-bar-actions a.button-primary {
+  color: var(--page);
 }
 
-.report:focus {
-  outline: none;
+.report-body {
+  position: relative;
+  flex: 1;
+  min-height: 0;
+  background: #525659; /* the grey behind the pages in browser PDF viewers */
 }
 
-.report-org {
-  color: #666666;
-  font-size: 13px;
-  font-weight: 600;
-}
-
-.report h1 {
-  margin: 4px 0 16px;
-  font-size: 26px;
-  font-weight: 700;
-  line-height: 1.2;
-  letter-spacing: -0.01em;
-}
-
-.report-meta {
-  display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(170px, 1fr));
-  gap: 8px 24px;
-  margin: 0;
-  padding: 12px 0;
-  border-top: 1px solid #e7e7e7;
-  border-bottom: 1px solid #e7e7e7;
-}
-
-.report-meta dt {
-  color: #666666;
-  font-size: 12px;
-}
-
-.report-meta dd {
-  margin: 0;
-  font-weight: 600;
-}
-
-.report-warning {
-  margin-top: 12px;
-  padding: 8px 12px;
-  border-left: 3px solid #f2a600;
-  background: #fff4d6;
-}
-
-.report section {
-  margin-top: 28px;
-  break-inside: avoid;
-}
-
-.report h2 {
-  margin-bottom: 8px;
-  font-size: 17px;
-  font-weight: 700;
-}
-
-.report ul {
-  display: grid;
-  gap: 4px;
-  margin: 0;
-  padding-left: 20px;
-}
-
-.report table {
+.report-frame {
+  display: block;
   width: 100%;
-  border-collapse: collapse;
-  font-size: 13px;
+  height: 100%;
+  border: 0;
+}
+
+.report-message {
+  display: grid;
+  justify-items: center;
+  align-content: center;
+  gap: 8px;
+  height: 100%;
+  padding: 24px;
+  background: var(--surface);
+  text-align: center;
+}
+
+.report-message .muted {
+  max-width: 520px;
+}
+
+.report-message-error svg {
+  color: var(--critical);
+}
+
+.report-message .error-details {
+  text-align: left;
+}
+
+/* ---------- Time slider: one step per forecast hour, under the map ---------- */
+
+.time-slider {
+  --thumb: 22px;
+  flex: none;
+  padding: 10px 18px 8px;
+  border-top: 1px solid var(--hairline);
+  background: var(--surface);
+}
+
+.slider-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px 12px;
+}
+
+.slider-play {
+  width: 40px;
+  height: 40px;
+  border-radius: 50%;
+  background: var(--raised);
+}
+
+.slider-play:hover {
+  background: var(--raised-2);
+}
+
+.slider-now:disabled {
+  opacity: 0.5;
+}
+
+.slider-time {
+  display: grid;
+  margin-right: auto;
+  line-height: 1.25;
+}
+
+.slider-time strong {
+  font-size: 17px;
+  font-weight: 650;
   font-variant-numeric: tabular-nums;
 }
 
-.report th,
-.report td {
-  padding: 6px 8px 6px 0;
-  border-bottom: 1px solid #e7e7e7;
-  font-weight: 400;
-  text-align: left;
-  vertical-align: top;
+.slider-time span {
+  color: var(--ink-2);
+  font-size: 12.5px;
 }
 
-.report thead th {
-  border-bottom-color: #c2c2c2;
-  color: #666666;
-  font-size: 12px;
-  font-weight: 600;
+.slider-total {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  color: var(--ink-2);
+  font-size: 13px;
 }
 
-.report tbody th {
-  font-weight: 600;
+.slider-total b {
+  color: var(--ink);
+  font-size: 15px;
 }
 
-.report .num {
-  text-align: right;
+.slider-total .change {
+  color: var(--ink);
 }
 
-.report-note {
+/* The bars, the slider and the labels share one coordinate system:
+   index i sits at thumb/2 + (width - thumb) * i / (hours - 1), like the slider's handle. */
+.slider-body {
+  position: relative;
   margin-top: 6px;
-  color: #666666;
+}
+
+.slider-days {
+  position: relative;
+  height: 18px;
   font-size: 12px;
 }
 
-.report-footer {
-  margin-top: 32px;
-  padding-top: 12px;
-  border-top: 1px solid #e7e7e7;
-  color: #666666;
-  font-size: 12px;
+.slider-day {
+  position: absolute;
+  top: 0;
+  left: calc(var(--thumb) / 2 + (100% - var(--thumb)) * var(--at));
+  padding-left: 5px;
+  font-weight: 600;
+  white-space: nowrap;
 }
 
-@media print {
-  @page {
-    margin: 16mm;
-  }
+.slider-bars {
+  position: relative;
+  height: 46px;
+  margin: 0 0 4px;
+}
 
-  body,
-  body.report-open {
-    overflow: visible;
-    background: #ffffff;
-  }
+.slider-bar {
+  position: absolute;
+  bottom: 0;
+  left: calc(var(--thumb) / 2 + (100% - var(--thumb)) * var(--at));
+  width: max(2px, calc((100% - var(--thumb)) / 72 - 1px));
+  border-radius: 2px 2px 0 0;
+  opacity: 0.8;
+  transform: translateX(-50%);
+  cursor: pointer;
+}
 
-  #root,
-  .report-actions {
-    display: none !important;
-  }
+.slider-bar:hover {
+  opacity: 1;
+}
 
-  .report-overlay {
-    position: static;
-    overflow: visible;
-    padding: 0;
-    background: none;
-  }
+.slider-bar.is-active {
+  outline: 2px solid var(--ink);
+  outline-offset: 1px;
+  opacity: 1;
+}
 
-  .report {
-    max-width: none;
-    padding: 0;
-    border-radius: 0;
-    box-shadow: none;
-  }
+.slider-day-line {
+  position: absolute;
+  top: 0;
+  bottom: 20px;
+  left: calc(var(--thumb) / 2 + (100% - var(--thumb)) * var(--at));
+  width: 1px;
+  background: var(--axis);
+  pointer-events: none;
+}
+
+.slider-input {
+  display: block;
+  width: 100%;
+  height: var(--thumb);
+  margin: 0;
+  background: transparent;
+  cursor: pointer;
+  -webkit-appearance: none;
+  appearance: none;
+}
+
+.slider-input::-webkit-slider-runnable-track {
+  height: 6px;
+  border-radius: 3px;
+  background: linear-gradient(to right, var(--focus) var(--fill), var(--raised-2) var(--fill));
+}
+
+.slider-input::-moz-range-track {
+  height: 6px;
+  border-radius: 3px;
+  background: linear-gradient(to right, var(--focus) var(--fill), var(--raised-2) var(--fill));
+}
+
+.slider-input::-webkit-slider-thumb {
+  width: var(--thumb);
+  height: var(--thumb);
+  margin-top: calc(3px - var(--thumb) / 2);
+  border: 3px solid var(--page);
+  border-radius: 50%;
+  background: var(--ink);
+  box-shadow: 0 0 0 1px var(--axis);
+  -webkit-appearance: none;
+  appearance: none;
+}
+
+.slider-input::-moz-range-thumb {
+  width: var(--thumb);
+  height: var(--thumb);
+  box-sizing: border-box;
+  border: 3px solid var(--page);
+  border-radius: 50%;
+  background: var(--ink);
+  box-shadow: 0 0 0 1px var(--axis);
+}
+
+.slider-input:focus-visible {
+  outline: none;
+}
+
+.slider-input:focus-visible::-webkit-slider-thumb {
+  box-shadow: 0 0 0 3px var(--focus);
+}
+
+.slider-input:focus-visible::-moz-range-thumb {
+  box-shadow: 0 0 0 3px var(--focus);
+}
+
+.slider-marks {
+  position: relative;
+  height: 18px;
+  margin-top: 2px;
+  color: var(--ink-2);
+  font-size: 11.5px;
+  font-variant-numeric: tabular-nums;
+}
+
+.slider-mark {
+  position: absolute;
+  top: 0;
+  left: calc(var(--thumb) / 2 + (100% - var(--thumb)) * var(--at));
+  white-space: nowrap;
+  transform: translateX(-50%);
+}
+
+.slider-note {
+  margin-top: 2px;
+  color: var(--ink-3);
+  font-size: 11.5px;
 }
 
 /* ---------- Smaller screens: stack the map above the panels ---------- */
@@ -1506,8 +1520,13 @@ body.report-open {
   }
 
   .map-area {
-    height: 62vh;
-    min-height: 420px;
+    height: auto;
+  }
+
+  .map-stage {
+    flex: none;
+    height: 58vh;
+    min-height: 380px;
   }
 
   .rail {
@@ -1556,7 +1575,25 @@ body.report-open {
     display: none;
   }
 
-  .report {
-    padding: 24px 20px;
+  .time-slider {
+    --thumb: 26px;
+    padding: 10px 12px 8px;
+  }
+
+  .slider-total {
+    width: 100%;
+  }
+
+  .slider-marks,
+  .slider-note {
+    display: none;
+  }
+
+  .report-overlay {
+    padding: 0;
+  }
+
+  .report-window {
+    border-radius: 0;
   }
 }

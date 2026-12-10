@@ -1,4 +1,4 @@
-import { Droplets, Snowflake } from 'lucide-react';
+import { Droplets, Snowflake, Wind } from 'lucide-react';
 import type { DayForecast } from '../api/types';
 import type { Totals } from '../lib/aggregate';
 import { dayLabel, shortDate } from '../lib/dates';
@@ -49,12 +49,19 @@ export function ForecastDays({
               </span>
               <span className="day-temp">{fmt.temperatureRange(day.weather.tempMin, day.weather.tempMax, units)}</span>
               <span className="day-precip">
-                {snow > 0 ? <Snowflake size={13} aria-hidden="true" /> : <Droplets size={13} aria-hidden="true" />}
-                {snow > 0
-                  ? fmt.snowfall(snow, units)
-                  : day.weather.precipitationSum > 0
-                    ? fmt.precipitation(day.weather.precipitationSum, units)
-                    : 'Dry'}
+                {snow > 0.05 ? (
+                  <>
+                    <Snowflake size={13} aria-hidden="true" /> {fmt.snowfall(snow, units)}
+                  </>
+                ) : day.weather.precipitationSum > 0.05 ? (
+                  <>
+                    <Droplets size={13} aria-hidden="true" /> {fmt.precipitation(day.weather.precipitationSum, units)}
+                  </>
+                ) : (
+                  <>
+                    <Wind size={13} aria-hidden="true" /> {fmt.windSpeed(day.weather.windSpeedMax ?? 0, units)} max
+                  </>
+                )}
               </span>
               <span className="day-crime">
                 <span className="day-crime-label">Crime</span>

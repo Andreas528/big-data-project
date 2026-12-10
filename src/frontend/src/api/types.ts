@@ -3,15 +3,29 @@ import { z } from 'zod';
 /**
  * THE API CONTRACT between the webserver and this frontend.
  *
- * Every response from the webserver is checked against these schemas. If a
- * field is missing or has the wrong type, the app shows exactly which one
- * (e.g. "days[0].areas[3].predicted.felony: expected number, received string").
+ * GET /api/forecast returns the newest `crime_prediction` record that Spark
+ * puts on Kafka, as JSON, with the same nesting and field names as the Avro
+ * schema (docs/API.md has the schema and an example):
  *
- * Human-readable version: docs/API.md
- * Complete example responses: docs/examples/forecast.json and correlations.json
+ *   generated_at
+ *   days[]                    3 days
+ *     date
+ *     hours[]                 24 hours per day
+ *       timestamp
+ *       boroughs[]            5 boroughs per hour
+ *         borough
+ *         weather             that hour's weather in that borough
+ *         precincts[]
+ *           precinct
+ *           offense_levels[]  { offense_level, usual, predicted }
  *
- * Units: temperatures in °C, precipitation in mm, snowfall in cm, wind in km/h
- * (Open-Meteo's defaults). The app converts to °F / inches / mph for display.
+ * Every response is checked against the schema below. If a field is missing
+ * or has the wrong type, the app shows exactly which one, e.g.
+ * "days[0].hours[3].boroughs[1].precincts[2].offense_levels[0].predicted:
+ * expected number, received string".
+ *
+ * Units: °C, mm, cm (snowfall), km/h and metres (visibility), Open-Meteo's defaults.
+ * The app converts to °F / inches / mph for display.
  */
 
 export const OFFENSE_LEVELS = ['felony', 'misdemeanor', 'violation'] as const;
@@ -20,109 +34,163 @@ export type OffenseLevel = (typeof OFFENSE_LEVELS)[number];
 export const BOROUGHS = ['MANHATTAN', 'BRONX', 'BROOKLYN', 'QUEENS', 'STATEN ISLAND'] as const;
 export type Borough = (typeof BOROUGHS)[number];
 
+/** Avro timestamp-micros. JSON from Python gives an ISO string; raw Avro gives a number. */
 const timestamp = z
-  .string()
-  .refine((s) => !Number.isNaN(Date.parse(s)), 'must be an ISO 8601 timestamp, e.g. "2026-12-02T16:25:00Z"');
+  .union([
+    z.string().refine((s) => !Number.isNaN(Date.parse(s)), 'must be an ISO 8601 timestamp, e.g. "2026-12-10T15:00:00Z"'),
+    z.number(),
+  ])
+  .transform((value) => new Date(typeof value === 'number' ? epochToMs(value) : asUtc(value)).toISOString());
 
-const isoDate = z.string().regex(/^\d{4}-\d{2}-\d{2}$/, 'must be a date written as "YYYY-MM-DD"');
+/** Avro timestamps are UTC. A string without "Z" or an offset would otherwise be read as the viewer's local time. */
+function asUtc(text: string): string {
+  return /T\d{2}:\d{2}(:\d{2}(\.\d+)?)?$/.test(text.trim()) ? `${text.trim()}Z` : text;
+}
 
-const count = z.number().nonnegative();
-const correlation = z.number().min(-1).max(1);
+/** Avro date. JSON from Python gives "YYYY-MM-DD"; raw Avro gives days since 1970-01-01. */
+const date = z
+  .union([z.string().regex(/^\d{4}-\d{2}-\d{2}$/, 'must be a date written as "YYYY-MM-DD"'), z.number().int()])
+  .transform((value) => (typeof value === 'number' ? new Date(value * 86_400_000).toISOString().slice(0, 10) : value));
 
-/** Accepts "Brooklyn", "BROOKLYN", "The Bronx", ... and stores it as "BROOKLYN" / "BRONX". */
+/** Microseconds (Avro), milliseconds or seconds since 1970 -> milliseconds. */
+function epochToMs(n: number): number {
+  if (Math.abs(n) > 1e14) return n / 1000;
+  if (Math.abs(n) > 1e11) return n;
+  return n * 1000;
+}
+
+/** "STATEN_ISLAND", "Staten Island", "the bronx", ... -> "STATEN ISLAND", "BRONX". UNKNOWN is allowed and skipped. */
 const borough = z
   .string()
-  .transform((s) => s.trim().toUpperCase().replace(/^THE\s+/, ''))
-  .pipe(z.enum(BOROUGHS, { error: `must be one of ${BOROUGHS.join(', ')} (any letter case)` }));
+  .transform((s) => s.trim().toUpperCase().replace(/_/g, ' ').replace(/^THE\s+/, ''))
+  .pipe(
+    z.enum([...BOROUGHS, 'UNKNOWN'] as const, {
+      error: 'must be MANHATTAN, BROOKLYN, STATEN_ISLAND, QUEENS, BRONX or UNKNOWN',
+    }),
+  );
+
+const weather = z.object({
+  latitude: z.number(),
+  longitude: z.number(),
+  timezone: z.string(),
+  temperature: z.number(), // °C
+  humidity: z.number(), // %
+  precipitation: z.number(), // mm in this hour
+  wind_gusts: z.number(), // km/h
+  rain: z.number(), // mm in this hour
+  snowfall: z.number(), // cm in this hour
+  wind_speed: z.number(), // km/h
+  visibility: z.number(), // metres
+});
+
+const offensePrediction = z.object({
+  /** "FELONY", "MISDEMEANOR", "VIOLATION" (any letter case). */
+  offense_level: z.string(),
+  /** Historical average for this precinct, hour and offense level. */
+  usual: z.number(),
+  /** What the model expects. */
+  predicted: z.number(),
+});
+
+const precinctPrediction = z.object({
+  precinct: z.number().int(),
+  offense_levels: z.array(offensePrediction),
+});
+
+const boroughPrediction = z.object({
+  borough,
+  weather,
+  precincts: z.array(precinctPrediction),
+});
+
+const hour = z.object({
+  timestamp,
+  boroughs: z.array(boroughPrediction),
+});
+
+const day = z.object({
+  date,
+  hours: z.array(hour).min(1, 'must contain at least one hour'),
+});
+
+/** GET /api/forecast: the `crime_prediction` record. */
+export const forecastResponseSchema = z.object({
+  generated_at: timestamp,
+  days: z.array(day).min(1, 'must contain at least one day').max(7),
+});
+
+/** The response after checking: timestamps as ISO strings, boroughs as BOROUGHS (or UNKNOWN). */
+export type ForecastResponse = z.infer<typeof forecastResponseSchema>;
+/** The response as the webserver sends it (before checking). */
+export type ForecastResponseJson = z.input<typeof forecastResponseSchema>;
+
+/*
+ * What the rest of the app works with. src/api/adapter.ts builds this from the
+ * response: one entry per hour (for the map and the time slider) and one per
+ * day (the sum of its hours, for the panels).
+ */
 
 /** Numbers per offense level. */
-const byLevel = z.object({ felony: count, misdemeanor: count, violation: count });
+export interface ByLevel {
+  felony: number;
+  misdemeanor: number;
+  violation: number;
+}
 
-/** One day of the weather forecast (Open-Meteo "daily" values). */
-const dailyWeather = z.object({
-  tempMin: z.number(), // °C
-  tempMax: z.number(), // °C
-  precipitationSum: z.number().nonnegative(), // mm
-  precipitationHours: z.number().nonnegative().optional(), // hours
-  snowfallSum: z.number().nonnegative().optional(), // cm
-  windSpeedMax: z.number().nonnegative().optional(), // km/h
-  weatherCode: z.number().int().optional(), // WMO code, Open-Meteo "weather_code"
-});
+/** The prediction for one precinct in one hour or on one day. */
+export interface AreaForecast {
+  /** NYPD precinct number, or null if Spark didn't give a usable one. */
+  precinct: number | null;
+  borough: Borough;
+  predicted: ByLevel;
+  usual: ByLevel;
+}
 
-/** The prediction for one area on one day. */
-const areaForecast = z.object({
-  /** NYPD precinct number (ADDR_PCT_CD), or null if the model only predicts per borough. */
-  precinct: z.number().int().positive().nullable(),
-  borough,
-  /** Expected number of crimes that day. */
-  predicted: byLevel,
-  /** Historical average for this area on a comparable day (same weekday and season). */
-  usual: byLevel,
-});
+/** One hour's weather (metric units). */
+export interface HourWeather {
+  temperature: number;
+  humidity: number;
+  precipitation: number;
+  rain: number;
+  snowfall: number;
+  windSpeed: number;
+  windGusts: number;
+  visibility: number;
+}
 
-const dayForecast = z.object({
-  date: isoDate, // New York local date
-  weather: dailyWeather,
-  areas: z.array(areaForecast).min(1, 'must contain at least one area'),
-});
+export interface HourForecast {
+  /** Start of the hour, ISO 8601 in UTC. */
+  timestamp: string;
+  /** The forecast day this hour belongs to (New York date, "YYYY-MM-DD"). */
+  date: string;
+  /** Citywide average of the boroughs' weather, or null if Spark sent no boroughs. */
+  weather: HourWeather | null;
+  weatherByBorough: Partial<Record<Borough, HourWeather>>;
+  areas: AreaForecast[];
+}
 
-/** The latest live weather observation and how it changes today's prediction. */
-const liveWeather = z.object({
-  observedAt: timestamp,
-  location: z.string().optional(),
-  temperature: z.number(), // °C
-  apparentTemperature: z.number().optional(), // °C
-  relativeHumidity: z.number().min(0).max(100).optional(), // %
-  precipitation: z.number().nonnegative(), // mm in the last interval
-  windSpeed: z.number().nonnegative(), // km/h
-  windGusts: z.number().nonnegative().optional(), // km/h
-  visibility: z.number().nonnegative().optional(), // metres
-  isDay: z.boolean().optional(),
-  weatherCode: z.number().int().optional(),
-  /**
-   * How much the live weather changes today's prediction compared with the
-   * forecast-only prediction, in percent. +3.1 means 3.1% more crime.
-   * Send null if you don't compute it.
-   */
-  impact: z
-    .object({
-      percent: z.number(),
-      drivers: z.array(z.object({ label: z.string(), percent: z.number() })).optional(),
-    })
-    .nullish(),
-});
+/** One day's weather, summed up from its hours. */
+export interface DailyWeather {
+  tempMin: number; // °C
+  tempMax: number; // °C
+  precipitationSum: number; // mm
+  precipitationHours?: number;
+  snowfallSum?: number; // cm
+  windSpeedMax?: number; // km/h
+  weatherCode?: number; // WMO code, if a future version sends one
+}
 
-/** GET /api/forecast */
-export const forecastResponseSchema = z.object({
-  generatedAt: timestamp,
-  modelVersion: z.string().optional(),
-  liveWeather: liveWeather.nullish(),
-  days: z.array(dayForecast).min(1, 'must contain at least one day').max(7),
-});
+export interface DayForecast {
+  date: string;
+  weather: DailyWeather;
+  /** Sum of the day's hours per precinct. */
+  areas: AreaForecast[];
+}
 
-/** GET /api/correlations */
-export const correlationsResponseSchema = z.object({
-  generatedAt: timestamp,
-  period: z.object({ from: isoDate, to: isoDate }),
-  sampleSize: z.number().int().nonnegative().optional(),
-  correlations: z
-    .array(
-      z.object({
-        parameter: z.string(),
-        label: z.string(),
-        coefficient: correlation,
-        byLevel: z.object({ felony: correlation, misdemeanor: correlation, violation: correlation }).optional(),
-      }),
-    )
-    .min(1, 'must contain at least one weather parameter'),
-  insights: z.array(z.string()).optional(),
-});
-
-export type ForecastResponse = z.infer<typeof forecastResponseSchema>;
-export type DayForecast = ForecastResponse['days'][number];
-export type AreaForecast = DayForecast['areas'][number];
-export type DailyWeather = DayForecast['weather'];
-export type LiveWeather = NonNullable<ForecastResponse['liveWeather']>;
-export type ByLevel = AreaForecast['predicted'];
-export type CorrelationsResponse = z.infer<typeof correlationsResponseSchema>;
-export type Correlation = CorrelationsResponse['correlations'][number];
+export interface Forecast {
+  generatedAt: string;
+  /** Sorted by date. */
+  days: DayForecast[];
+  /** All hours of all days, sorted by time. */
+  hours: HourForecast[];
+}

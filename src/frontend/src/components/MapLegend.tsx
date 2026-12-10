@@ -5,23 +5,24 @@ export function MapLegend({
   scale,
   view,
   levelsLabel,
-  dayLabel,
+  timeLabel,
 }: {
   scale: ColorScale;
   view: ViewLevel;
   levelsLabel: string;
-  dayLabel: string;
+  /** "Today (Thursday), 14:00–15:00" */
+  timeLabel: string;
 }) {
   const title =
     scale.mode === 'change'
       ? 'Expected crimes compared with usual'
-      : `Expected crimes per ${view === 'precinct' ? 'precinct' : 'borough'}`;
+      : `Expected crimes per ${view === 'precinct' ? 'precinct' : 'borough'} in this hour`;
 
   return (
     <div className="legend" role="figure" aria-label={`Map legend: ${title}`}>
       <div className="legend-title">{title}</div>
       <div className="legend-scope">
-        {dayLabel}, {levelsLabel.toLowerCase()}
+        {timeLabel}, {levelsLabel.toLowerCase()}
       </div>
       <div className="legend-bar" style={{ background: scale.gradient }} />
       <div className="legend-ticks">

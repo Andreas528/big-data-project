@@ -31,7 +31,8 @@ server {
         proxy_set_header X-Real-IP $remote_addr;
         proxy_set_header X-Forwarded-For $proxy_add_x_forwarded_for;
         proxy_set_header X-Forwarded-Proto $scheme;
-        proxy_read_timeout 30s;
+        # The report PDF can take a while (the report service asks Hive first).
+        proxy_read_timeout 120s;
     }
 
     # Health check for Kubernetes probes and monitoring. Not logged, so the
