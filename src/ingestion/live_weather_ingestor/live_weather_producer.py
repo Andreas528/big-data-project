@@ -1,10 +1,9 @@
 import openmeteo_requests
 import os
-from datetime import datetime
 
 import pandas as pd
 import requests_cache
-from pandas import DataFrame
+from pandas import DataFrame, Series
 from retry_requests import retry
 
 from confluent_kafka import Producer
@@ -14,7 +13,7 @@ from confluent_kafka.schema_registry.avro import AvroSerializer
 
 
 # KAFKA
-TOPIC = os.getenv("TOPIC", "weather")
+TOPIC = os.getenv("TOPIC", "live-weather")
 KAFKA_SERVER = os.getenv("KAFKA_SERVER", "localhost:9092")
 
 # SCHEMA REGISTRY
@@ -25,7 +24,7 @@ SCHEMA_REGISTRY_URL = os.getenv(
 
 SCHEMA_PATH = os.getenv(
     "SCHEMA_PATH",
-    "../../schemas/avro/weather_ingestion.json"
+    "../../schemas/avro/live_weather_ingestion.json"
 )
 
 # LOAD AVRO SCHEMA
@@ -74,11 +73,11 @@ borough_mapping = {
     (40.8499, -73.8664): "BRONX"
 }
 
-def ingest_weather() -> dict[str, DataFrame] | None:    
+def ingest_weather() -> DataFrame | Series:
     print("Retrieving weather data...")
     responses = openmeteo.weather_api(url, params=params)
 
-    borough_weather_mapping = {}
+    borough_weather_list = []
 
     # Process 5 locations
     for response in responses:
@@ -97,8 +96,8 @@ def ingest_weather() -> dict[str, DataFrame] | None:
                     + (coord[1] - response.Longitude()) ** 2
             )
         )
-        borough = borough_mapping[closest_coordinate]
-        print(f"Borough: {borough}")
+        closest_borough = borough_mapping[closest_coordinate]
+        print(f"Borough: {closest_borough}")
 
         # Process hourly data. The order of variables needs to be the same as requested.
         hourly = response.Hourly()
@@ -114,6 +113,7 @@ def ingest_weather() -> dict[str, DataFrame] | None:
         timezone = response.Timezone().decode()
 
         hourly_data = {
+            "borough": closest_borough,
             "latitude": response.Latitude(),
             "longitude": response.Longitude(),
             "timezone": timezone,
@@ -135,27 +135,29 @@ def ingest_weather() -> dict[str, DataFrame] | None:
         hourly_dataframe = pd.DataFrame(data=hourly_data)
         print("\nHourly data\n", hourly_dataframe)
 
-        borough_weather_mapping[borough] = hourly_dataframe
-    return borough_weather_mapping
+        list.append(borough_weather_list, hourly_dataframe)
+
+    # Merge the responses together
+    borough_merged = pd.concat(
+        borough_weather_list,
+        ignore_index=True
+    )
+    return borough_merged
 
 def delivery_report(err, msg):
     """Called once for each produced message."""
     if err is not None:
         print(f"Message delivery failed: {err}")
 
-def send_weather(borough: str, data: DataFrame) -> None:
-    print(f"Sending weather for {borough}")
 
-    count = 0
+def send_weather(data: DataFrame) -> None:
+    print("Sending weather...")
 
     # Convert Pandas DataFrame to a list of dictionaries
     records = data.to_dict(orient="records")
 
+    # Prepare all records
     for record in records:
-
-        # Add borough information
-        record["borough"] = borough
-
         # Convert Pandas Timestamp to string
         timestamp = record["date"]
         record["date"] = timestamp.date().isoformat()
@@ -173,26 +175,20 @@ def send_weather(borough: str, data: DataFrame) -> None:
         record["wind_speed"] = float(record["wind_speed"])
         record["visibility"] = int(record["visibility"])
 
-        # Serialize Python dictionary into Avro
-        avro_message = avro_serializer(
-            record,
-            SerializationContext(TOPIC, MessageField.VALUE)
-        )
+    # Serialize the ENTIRE list into one Avro message
+    avro_message = avro_serializer(
+        records,
+        SerializationContext(TOPIC, MessageField.VALUE)
+    )
 
-        # Send message to Kafka
-        producer.produce(
-            topic=TOPIC,
-            value=avro_message,
-            on_delivery=delivery_report
-        )
+    # Produce only ONE Kafka message
+    producer.produce(
+        topic=TOPIC,
+        value=avro_message,
+        on_delivery=delivery_report
+    )
 
-        producer.poll(0)
-
-        count += 1
-
-    print(f"Produced {count} messages for {borough}")
-
-    # Ensure all messages are delivered
+    # Ensure message is delivered
     remaining = producer.flush(timeout=120)
 
     if remaining > 0:
@@ -200,12 +196,13 @@ def send_weather(borough: str, data: DataFrame) -> None:
             f"{remaining} messages were not delivered before timeout."
         )
 
+    print(f"Successfully sent {len(records)} records in one message.")
+
 if __name__ == "__main__":
     try:
         borough_weather = ingest_weather()
-        if borough_weather:
-            for borough, data in borough_weather.items():
-                send_weather(borough, data)
+        if borough_weather is not None:
+            send_weather(borough_weather)
 
     except Exception as error:
         print(f"Weather ingestion failed: {error}")
