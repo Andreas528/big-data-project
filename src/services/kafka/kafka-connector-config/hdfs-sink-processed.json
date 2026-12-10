@@ -6,6 +6,7 @@
     "topics": "processed",
     "hdfs.url": "hdfs://namenode:9000",
     "flush.size": "100",
+    "rotate.schedule.interval.ms": "60000",
     "format.class": "io.confluent.connect.hdfs.avro.AvroFormat",
     "value.converter": "io.confluent.connect.avro.AvroConverter",
     "value.converter.schema.registry.url": "http://kafka-schema-registry:8081",
@@ -17,8 +18,7 @@
     "partition.duration.ms": "86400000",
     "timezone": "UTC",
     "locale": "en-US",
-    "timestamp.extractor": "RecordField",
-    "timestamp.field": "date",
+    "timestamp.extractor": "Record",
     "errors.tolerance": "all",
     "errors.log.enable": "true",
     "errors.log.include.messages": "true"

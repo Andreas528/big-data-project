@@ -1,4 +1,8 @@
-latest = {}
+latest = None
 
-def save(key, value):
-    latest[key] = value
+def store(value):
+    global latest
+    latest = value
+
+def get():
+    return latest
