@@ -1,19 +1,28 @@
 {
   "type": "record",
-  "name": "CrimePrediction",
+  "name": "crime_prediction",
+  "namespace": "com.crimeprediction",
   "fields": [
+    {
+      "name": "generated_at",
+      "type": {
+        "type": "long",
+        "logicalType": "timestamp-micros"
+      }
+    },
     {
       "name": "days",
       "type": {
         "type": "array",
         "items": {
           "type": "record",
-          "name": "DayData",
+          "name": "day",
           "fields": [
             {
               "name": "date",
               "type": {
-                "type": "string"
+                "type": "int",
+                "logicalType": "date"
               }
             },
             {
@@ -22,54 +31,84 @@
                 "type": "array",
                 "items": {
                   "type": "record",
-                  "name": "HourData",
+                  "name": "hour",
                   "fields": [
                     {
-                      "name": "hour",
+                      "name": "timestamp",
                       "type": {
                         "type": "long",
                         "logicalType": "timestamp-micros"
                       }
                     },
                     {
-                      "name": "precincts",
+                      "name": "boroughs",
                       "type": {
                         "type": "array",
                         "items": {
                           "type": "record",
-                          "name": "PrecinctData",
+                          "name": "borough_prediction",
                           "fields": [
                             {
-                              "name": "precinct",
-                              "type": "int"
+                              "name": "borough",
+                              "type": {
+                                "type": "enum",
+                                "name": "borough",
+                                "symbols": [
+                                  "MANHATTAN",
+                                  "BROOKLYN",
+                                  "STATEN_ISLAND",
+                                  "QUEENS",
+                                  "BRONX",
+                                  "UNKNOWN"
+                                ]
+                              }
                             },
                             {
-                              "name": "offense_levels",
+                              "name": "weather",
+                              "type": {
+                                "type": "record",
+                                "name": "weather",
+                                "fields": [
+                                  {"name": "latitude", "type": "float"},
+                                  {"name": "longitude", "type": "float"},
+                                  {"name": "timezone", "type": "string"},
+                                  {"name": "temperature", "type": "float"},
+                                  {"name": "humidity", "type": "int"},
+                                  {"name": "precipitation", "type": "float"},
+                                  {"name": "wind_gusts", "type": "float"},
+                                  {"name": "rain", "type": "float"},
+                                  {"name": "snowfall", "type": "float"},
+                                  {"name": "wind_speed", "type": "float"},
+                                  {"name": "visibility", "type": "int"}
+                                ]
+                              }
+                            },
+                            {
+                              "name": "precincts",
                               "type": {
                                 "type": "array",
                                 "items": {
                                   "type": "record",
-                                  "name": "OffenseLevelData",
+                                  "name": "precinct_prediction",
                                   "fields": [
                                     {
-                                      "name": "offense_level",
+                                      "name": "precinct",
+                                      "type": "int"
+                                    },
+                                    {
+                                      "name": "offense_levels",
                                       "type": {
-                                        "type": "enum",
-                                        "name": "OffenseLevel",
-                                        "symbols": [
-                                          "FELONY",
-                                          "MISDEMEANOR",
-                                          "VIOLATION"
-                                        ]
+                                        "type": "array",
+                                        "items": {
+                                          "type": "record",
+                                          "name": "offense_prediction",
+                                          "fields": [
+                                            {"name": "offense_level", "type": "string"},
+                                            {"name": "usual", "type": "float"},
+                                            {"name": "predicted", "type": "float"}
+                                          ]
+                                        }
                                       }
-                                    },
-                                    {
-                                      "name": "usual",
-                                      "type": "double"
-                                    },
-                                    {
-                                      "name": "predicted",
-                                      "type": "double"
                                     }
                                   ]
                                 }
