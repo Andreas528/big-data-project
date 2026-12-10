@@ -1,57 +1,34 @@
-# Spark streaming: live-weather topic setup
+# Spark streaming: crime predictions from live weather
 
-`weather_kafka_avro_stream.py` only sets up the connection:
+`weather_kafka_avro_stream.py` runs all the time:
 
-- subscribes to the `live-weather` Kafka topic with Structured Streaming,
-- decodes Confluent Avro values using the schema from Schema Registry,
-- exposes the decoded records as a DataFrame via `read_weather_stream(spark)`.
+1. picks up every new message on the `live-weather` Kafka topic,
+2. predicts crimes per precinct, hour and offense level with the model in HDFS,
+3. publishes the result to the `processed` topic, following
+   `src/schemas/avro/crime_prediction.json`.
 
-It performs no data processing. The MLlib job will consume that DataFrame when it
-is ready; replace the temporary console sink in `main()` with the MLlib code.
+In the output, `usual` is the historical daily average divided by 24, so it can
+be compared with the hourly `predicted`.
 
 ## Run on the Kubernetes cluster
 
-The Spark master service is `spark-master-svc:7077`. From a pod with `spark-submit`
-and access to the cluster services:
+Build and push the image from the repository root, then start the stream:
 
 ```bash
-cd src/services/spark/streaming
-
-spark-submit \
-  --master spark://spark-master-svc:7077 \
-  --packages org.apache.spark:spark-sql-kafka-0-10_2.12:3.5.2,org.apache.spark:spark-avro_2.12:3.5.2 \
-  weather_kafka_avro_stream.py
+docker buildx build --platform linux/amd64 -f src/services/spark/Dockerfile \
+  -t docker.io/mikkelgrove/crime-spark:1.0.6 --push .
+kubectl apply -f src/services/spark/weather-stream.yaml
 ```
 
-Quick interactive check:
+`deploy.sh` in this folder only ships the script itself, without the `data/`
+module and Python packages it now needs, so it no longer works for this job.
 
-```bash
-kubectl run spark-client --rm -it \
-  --image bitnamilegacy/spark:3.5.2-debian-12-r1 \
-  --serviceaccount spark -- bash
-```
+Before the first run:
 
-Then copy `weather_kafka_avro_stream.py` into the pod and run the `spark-submit`
-command above.
-
-For a long-running deployment, put that command in a Kubernetes Job using the
-same Spark image and service account.
-
-## Run locally against port-forwarded services
-
-```bash
-kubectl port-forward svc/kafka 9092:9092
-kubectl port-forward svc/kafka-schema-registry 8081:8081
-```
-
-```bash
-KAFKA_BOOTSTRAP_SERVERS=localhost:9092 \
-KAFKA_SCHEMA_REGISTRY_URL=http://localhost:8081 \
-KAFKA_STARTING_OFFSETS=earliest \
-spark-submit \
-  --packages org.apache.spark:spark-sql-kafka-0-10_2.12:3.5.2,org.apache.spark:spark-avro_2.12:3.5.2 \
-  weather_kafka_avro_stream.py
-```
+- Suspend the `predict` cronjob. It sends another format to `processed`.
+- `processed-value` in Schema Registry holds that older format, and the new one is
+  not backward compatible. Registration is refused until it is removed or its
+  compatibility is set to `NONE`.
 
 ## Configuration
 
@@ -59,27 +36,17 @@ spark-submit \
 |---|---|---|
 | `KAFKA_BOOTSTRAP_SERVERS` | `kafka:9092` | Kafka brokers (in-cluster default) |
 | `KAFKA_TOPIC` | `live-weather` | Topic to subscribe to |
+| `OUTPUT_TOPIC` | `processed` | Topic the predictions are sent to |
 | `KAFKA_SCHEMA_REGISTRY_URL` | `http://kafka-schema-registry:8081` | Schema Registry (in-cluster default) |
-| `KAFKA_STARTING_OFFSETS` | `latest` | `earliest` reads existing messages on a fresh run |
+| `KAFKA_STARTING_OFFSETS` | `latest` | First run only; later runs resume from the checkpoint |
+| `CHECKPOINT_PATH` | `hdfs:///data/checkpoints/weather-stream` | Where the stream remembers its position |
+| `PREDICTION_SCHEMA_PATH` | `src/schemas/avro/crime_prediction.json` | Output schema (set in the Dockerfile) |
 | `WEATHER_AVRO_SCHEMA_FILE` | unset | Local `.avsc` fallback if no subject exists |
-
-If the `live-weather-value` subject is not registered yet, use the schema file from
-the repo:
-
-```bash
-WEATHER_AVRO_SCHEMA_FILE=../../schemas/avro/weather_ingestion.json \
-spark-submit \
-  --master spark://spark-master-svc:7077 \
-  --packages org.apache.spark:spark-sql-kafka-0-10_2.12:3.5.2,org.apache.spark:spark-avro_2.12:3.5.2 \
-  weather_kafka_avro_stream.py
-```
 
 ## Notes
 
 - Confluent Avro values are `[magic byte][4-byte schema id][Avro payload]`. The
   client strips the first 5 bytes with a binary-safe `substring`, then decodes
   with `from_avro`.
-- The topic currently has no messages, so the console will stay empty until a
-  weather producer starts writing to `live-weather`.
-- No checkpoint is configured yet. Add one when the MLlib job needs state or
-  restart-safe processing.
+- If a message fails, the stream stops and Kubernetes restarts it. The message is
+  then retried from the checkpoint, so a prediction can be sent twice.

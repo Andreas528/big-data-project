@@ -38,7 +38,7 @@ Output layout:
 - HDFS, Schema Registry, and Kafka are running.
 - The `crime`, `historical-weather`, and `processed` topics exist.
 - The historical weather producer writes to `historical-weather`.
-- Every record in `crime`, `historical-weather`, and `processed` has a top-level `date`
+- Every record in `crime` and `historical-weather` has a top-level `date`
   field as a string, for example `2026-08-20`.
 - `curl` and `python3` are available locally.
 
@@ -92,13 +92,17 @@ hdfs dfs -fs hdfs://namenode:9000 -ls -R /processed
 ```
 
 While testing, set `"flush.size": "1"` in the config so files appear
-immediately. The defaults are `1000` (crime/historical-weather, plus a flush every hour via
-`rotate.schedule.interval.ms`) and `100` (processed).
+immediately. The defaults are `1000` (crime/historical-weather) and `100`
+(processed), plus a flush every 5 minutes (crime/historical-weather) or every
+minute (processed) via `rotate.schedule.interval.ms`.
 
 ## How the paths are chosen
 
-- `timestamp.extractor=RecordField` and `timestamp.field=date` read the date from
-  the Avro record.
+- Crime and weather: `timestamp.extractor=RecordField` and `timestamp.field=date`
+  read the date from the Avro record.
+- Processed: `timestamp.extractor=Record` uses the Kafka message timestamp, which
+  the Spark stream sets to the prediction's `generated_at`. The field itself can't
+  be used, because Connect doesn't support `timestamp-micros`. Folder dates are UTC.
 - `path.format=YYYY` (crime/historical-weather) creates one folder per year;
   `path.format=YYYY/MM/dd` (processed) creates daily folders.
   `partition.duration.ms=86400000` is kept on both.
@@ -121,7 +125,7 @@ Hadoop normalizes to `/crime/...`.
 - The connector writes one file per Kafka partition per flush. Create `historical-weather`
   with one partition if you want a single file per flush interval.
 - `processed` has its own connector, so it can keep a different layout and
-  its own `date` field requirement.
+  take its date from the message timestamp.
 - Switching an existing deployment: `hdfs-sink-date-paths` keeps its name, so
   its consumer offsets for `crime` carry over. `historical-weather` is new for
   that group, so it is written from the start. Files already under

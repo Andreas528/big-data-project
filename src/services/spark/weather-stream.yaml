@@ -1,4 +1,6 @@
-# Runs the Kafka weather stream all the time. Kubernetes restarts it if it crashes.
+# Runs the prediction stream all the time: `live-weather` -> trained model -> `processed`.
+# Kubernetes restarts it if it crashes.
+# Don't run it together with predict-cronjob.yaml: that one sends another format to `processed`.
 apiVersion: apps/v1
 kind: Deployment
 metadata:
@@ -7,6 +9,8 @@ metadata:
     app: weather-stream
 spec:
   replicas: 1
+  strategy:
+    type: Recreate          # never two streams on the same checkpoint
   selector:
     matchLabels:
       app: weather-stream
@@ -17,7 +21,7 @@ spec:
     spec:
       containers:
         - name: weather-stream
-          image: docker.io/mikkelgrove/crime-spark:1.0.0
+          image: docker.io/mikkelgrove/crime-spark:1.0.6
           # Only args, not command: the image's own start script has to run first
           args:
             - spark-submit
@@ -28,15 +32,17 @@ spec:
             - --conf
             - spark.jars.ivy=/tmp/.ivy2
             - --conf
+            - spark.hadoop.fs.defaultFS=hdfs://namenode:9000
+            - --conf
             - spark.driver.host=$(POD_IP)
             - --conf
             - spark.driver.bindAddress=0.0.0.0
             - --conf
             - spark.cores.max=1      # otherwise the stream takes every core and other jobs never start
             - --driver-memory
-            - 512m
+            - 1g
             - --executor-memory
-            - 512m
+            - 1g
             - /app/streaming/weather_kafka_avro_stream.py
           env:
             - name: POD_IP
@@ -45,8 +51,8 @@ spec:
                   fieldPath: status.podIP
           resources:
             requests:
-              cpu: 100m
-              memory: 768Mi
-            limits:
-              cpu: 500m
+              cpu: 250m
               memory: 1Gi
+            limits:
+              cpu: "1"
+              memory: 2Gi
