@@ -1,12 +1,91 @@
 {
   "type": "record",
-  "name": "Prediction",
+  "name": "CrimePrediction",
   "fields": [
-    {"date":  "date", "type": "string"},
-    { "name": "forecast_date", "type": "string" },
-    { "name": "borough",       "type": "string" },
-    { "name": "precinct",      "type": ["null", "int"], "default": null },
-    { "name": "predicted",     "type": "double" },
-    { "name": "usual",         "type": "double" }
+    {
+      "name": "days",
+      "type": {
+        "type": "array",
+        "items": {
+          "type": "record",
+          "name": "DayData",
+          "fields": [
+            {
+              "name": "date",
+              "type": {
+                "type": "string"
+              }
+            },
+            {
+              "name": "hours",
+              "type": {
+                "type": "array",
+                "items": {
+                  "type": "record",
+                  "name": "HourData",
+                  "fields": [
+                    {
+                      "name": "hour",
+                      "type": {
+                        "type": "long",
+                        "logicalType": "timestamp-micros"
+                      }
+                    },
+                    {
+                      "name": "precincts",
+                      "type": {
+                        "type": "array",
+                        "items": {
+                          "type": "record",
+                          "name": "PrecinctData",
+                          "fields": [
+                            {
+                              "name": "precinct",
+                              "type": "int"
+                            },
+                            {
+                              "name": "offense_levels",
+                              "type": {
+                                "type": "array",
+                                "items": {
+                                  "type": "record",
+                                  "name": "OffenseLevelData",
+                                  "fields": [
+                                    {
+                                      "name": "offense_level",
+                                      "type": {
+                                        "type": "enum",
+                                        "name": "OffenseLevel",
+                                        "symbols": [
+                                          "FELONY",
+                                          "MISDEMEANOR",
+                                          "VIOLATION"
+                                        ]
+                                      }
+                                    },
+                                    {
+                                      "name": "usual",
+                                      "type": "double"
+                                    },
+                                    {
+                                      "name": "predicted",
+                                      "type": "double"
+                                    }
+                                  ]
+                                }
+                              }
+                            }
+                          ]
+                        }
+                      }
+                    }
+                  ]
+                }
+              }
+            }
+          ]
+        }
+      }
+    }
   ]
 }
