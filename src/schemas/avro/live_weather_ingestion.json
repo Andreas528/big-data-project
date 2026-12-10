@@ -4,7 +4,22 @@
     "type": "record",
     "name": "Weather",
     "fields": [
-      {"name": "borough", "type": "string"},
+      {
+        "name": "borough",
+        "type": {
+          "type": "enum",
+          "name": "borough",
+          "symbols": [
+            "MANHATTAN",
+            "BROOKLYN",
+            "STATEN_ISLAND",
+            "QUEENS",
+            "BRONX",
+            "UNKNOWN"
+          ]
+        },
+        "default": "UNKNOWN"
+      },
       {"name": "latitude", "type": "double"},
       {"name": "longitude", "type": "double"},
       {"name": "timezone", "type": "string"},
