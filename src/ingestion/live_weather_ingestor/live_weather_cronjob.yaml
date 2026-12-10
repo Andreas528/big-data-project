@@ -22,12 +22,12 @@ spec:
 
       containers:
         - name: live-weather-ingestor
-          image: andreas528/live-weather-ingestor:latest
+          image: majep/live-weather-ingestor:latest
           imagePullPolicy: Always
 
           env:
             - name: TOPIC
-              value: "weather"
+              value: "live-weather"
 
             - name: KAFKA_SERVER
               value: "kafka:9092"
@@ -36,7 +36,7 @@ spec:
               value: "http://kafka-schema-registry:8081"
 
             - name: SCHEMA_PATH
-              value: "/app/schemas/avro/weather_ingestion.json"
+              value: "/app/schemas/avro/live_weather_ingestion.json"
 
 ---
 
@@ -71,12 +71,12 @@ spec:
 
           containers:
             - name: live-weather-ingestor
-              image: andreas528/live-weather-ingestor:latest
+              image: majep/live-weather-ingestor:latest
               imagePullPolicy: Always
 
               env:
                 - name: TOPIC
-                  value: "weather"
+                  value: "live-weather"
 
                 - name: KAFKA_SERVER
                   value: "kafka:9092"
@@ -85,4 +85,4 @@ spec:
                   value: "http://kafka-schema-registry:8081"
 
                 - name: SCHEMA_PATH
-                  value: "/app/schemas/avro/weather_ingestion.json"
+                  value: "/app/schemas/avro/live_weather_ingestion.json"

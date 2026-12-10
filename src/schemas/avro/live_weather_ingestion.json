@@ -1,0 +1,23 @@
+{
+  "type": "array",
+  "items": {
+    "type": "record",
+    "name": "Weather",
+    "fields": [
+      {"name": "borough", "type": "string"},
+      {"name": "latitude", "type": "double"},
+      {"name": "longitude", "type": "double"},
+      {"name": "timezone", "type": "string"},
+      {"name": "date", "type": "string"},
+      {"name": "timestamp", "type": "string"},
+      {"name": "temperature", "type": "double"},
+      {"name": "humidity", "type": "int"},
+      {"name": "precipitation", "type": "double"},
+      {"name": "rain", "type": "double"},
+      {"name": "snowfall", "type": "double"},
+      {"name": "wind_speed", "type": "double"},
+      {"name": "wind_gusts", "type": "double"},
+      {"name": "visibility", "type": "int"}
+    ]
+  }
+}

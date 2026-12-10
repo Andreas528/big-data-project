@@ -10,11 +10,11 @@ RUN pip install --no-cache-dir -r requirements.txt
 COPY src/ingestion/live_weather_ingestor/live_weather_producer.py ./live_weather_producer.py
 
 # Copy Avro schema
-COPY src/schemas/avro/weather_ingestion.json ./schemas/avro/weather_ingestion.json
+COPY src/schemas/avro/live_weather_ingestion.json ./schemas/avro/live_weather_ingestion.json
 
 # Configure paths
-ENV SCHEMA_PATH=/app/schemas/avro/weather_ingestion.json
-ENV TOPIC="weather"
+ENV SCHEMA_PATH=/app/schemas/avro/live_weather_ingestion.json
+ENV TOPIC="live-weather"
 ENV KAFKA_SERVER="kafka:9092"
 ENV SCHEMA_REGISTRY_URL="http://kafka-schema-registry:8081"
 
