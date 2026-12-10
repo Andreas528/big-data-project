@@ -1,0 +1,49 @@
+# Runs main.py once (historical baseline + model training), then stops.
+# To run it again: kubectl delete job train-model && kubectl apply -f k8s/train-job.yaml
+apiVersion: batch/v1
+kind: Job
+metadata:
+  name: train-model
+spec:
+  backoffLimit: 0
+  template:
+    spec:
+      restartPolicy: Never
+      containers:
+        - name: train-model
+          image: docker.io/mikkelgrove/crime-spark:1.0.3
+          args:
+            - spark-submit
+            - --master
+            - spark://spark-master-svc:7077
+            - --packages
+            - org.apache.spark:spark-avro_2.12:3.5.2
+            - --conf
+            - spark.jars.ivy=/tmp/.ivy2
+            - --conf
+            - spark.hadoop.fs.defaultFS=hdfs://namenode:9000
+            - --conf
+            - spark.driver.host=$(POD_IP)
+            - --conf
+            - spark.driver.bindAddress=0.0.0.0
+            - --conf
+            - spark.sql.sources.parallelPartitionDiscovery.threshold=1000000   # list files in the driver, not the executors
+            - --conf
+            - spark.sql.files.openCostInBytes=65536                           # pack many tiny files into each task
+            - --driver-memory
+            - 3g
+            - --executor-memory
+            - 1g
+            - /app/main.py
+          env:
+            - name: POD_IP
+              valueFrom:
+                fieldRef:
+                  fieldPath: status.podIP
+          resources:
+            requests:
+              cpu: 250m
+              memory: 2Gi
+            limits:
+              cpu: "1"
+              memory: 4Gi

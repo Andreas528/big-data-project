@@ -6,8 +6,8 @@ from data.create_training_data import (
     create_hours,
     create_training_data
 )
-from src.services.spark.data.calculate_historical_data import generate_historical_baseline
-from src.services.spark.models.train_model import train_model
+from data.calculate_historical_data import generate_historical_baseline
+from models.train_model import train_model
 
 
 def main():
@@ -32,7 +32,12 @@ def main():
         .option("recursiveFileLookup", "true")
         .load("hdfs:///crime/")
     )
-
+    # Temporary: show what the data looks like (remove when everything works)
+    crime.printSchema()
+    crime.show(3, truncate=False)
+    crime.select("level_of_offense").distinct().show()
+    weather.printSchema()
+    weather.show(3, truncate=False)
     # Prepare datasets
     crime_counts = prepare_crime_data(crime)
     weather_hourly = prepare_weather_data(weather)

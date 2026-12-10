@@ -1,0 +1,12 @@
+{
+  "type": "record",
+  "name": "Prediction",
+  "fields": [
+    {"date":  "date", "type": "string"},
+    { "name": "forecast_date", "type": "string" },
+    { "name": "borough",       "type": "string" },
+    { "name": "precinct",      "type": ["null", "int"], "default": null },
+    { "name": "predicted",     "type": "double" },
+    { "name": "usual",         "type": "double" }
+  ]
+}

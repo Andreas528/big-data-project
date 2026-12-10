@@ -16,7 +16,7 @@ spec:
     spec:
       containers:
         - name: webserver
-          image: docker.io/mikkelgrove/crime-webserver:1.0.3
+          image: docker.io/mikkelgrove/crime-webserver:1.0.5
           ports:
             - name: http
               containerPort: 8000
@@ -26,7 +26,7 @@ spec:
             - name: SCHEMA_REGISTRY_URL
               value: http://kafka-schema-registry:8081
             - name: KAFKA_TOPIC
-              value: placeholder-topic
+              value: processed
           resources:
             requests:
               cpu: 50m
@@ -38,11 +38,11 @@ spec:
 apiVersion: v1
 kind: Service
 metadata:
-  name: webserver-svc
+  name: webserver
 spec:
   selector:
     app: webserver
   ports:
     - name: http
       port: 8000
-      targetPort: 8080
+      targetPort: http
