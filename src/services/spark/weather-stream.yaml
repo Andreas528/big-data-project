@@ -21,7 +21,7 @@ spec:
     spec:
       containers:
         - name: weather-stream
-          image: docker.io/mikkelgrove/crime-spark:1.0.6
+          image: docker.io/ekjaer/crime-spark:1.0.6
           # Only args, not command: the image's own start script has to run first
           args:
             - spark-submit
@@ -49,6 +49,9 @@ spec:
               valueFrom:
                 fieldRef:
                   fieldPath: status.podIP
+            # Streaming checkpoints need the HDFS host in the path
+            - name: CHECKPOINT_PATH
+              value: hdfs://namenode:9000/data/checkpoints/weather-stream
           resources:
             requests:
               cpu: 250m

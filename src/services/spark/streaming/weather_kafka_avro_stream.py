@@ -14,7 +14,7 @@ Environment variables:
   OUTPUT_TOPIC                  default: processed
   KAFKA_SCHEMA_REGISTRY_URL     default: http://kafka-schema-registry:8081
   KAFKA_STARTING_OFFSETS        default: latest (first run only, then the checkpoint decides)
-  CHECKPOINT_PATH               default: hdfs:///data/checkpoints/weather-stream
+  CHECKPOINT_PATH               default: hdfs://namenode:9000/data/checkpoints/weather-stream
   PREDICTION_SCHEMA_PATH        default: crime_prediction.json in src/schemas/avro
   WEATHER_AVRO_SCHEMA_FILE      optional local .avsc fallback
 """
@@ -54,7 +54,7 @@ STARTING_OFFSETS = os.getenv("KAFKA_STARTING_OFFSETS", "latest")
 LOCAL_SCHEMA_FILE = os.getenv("WEATHER_AVRO_SCHEMA_FILE", "")
 OUTPUT_TOPIC = os.getenv("OUTPUT_TOPIC", "processed")
 CHECKPOINT_PATH = os.getenv(
-    "CHECKPOINT_PATH", "hdfs:///data/checkpoints/weather-stream"
+    "CHECKPOINT_PATH", "hdfs://namenode:9000/data/checkpoints/weather-stream"
 )
 PREDICTION_SCHEMA_PATH = os.getenv(
     "PREDICTION_SCHEMA_PATH",

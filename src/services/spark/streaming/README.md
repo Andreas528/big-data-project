@@ -16,7 +16,7 @@ Build and push the image from the repository root, then start the stream:
 
 ```bash
 docker buildx build --platform linux/amd64 -f src/services/spark/Dockerfile \
-  -t docker.io/mikkelgrove/crime-spark:1.0.6 --push .
+  -t docker.io/ekjaer/crime-spark:1.0.6 --push .
 kubectl apply -f src/services/spark/weather-stream.yaml
 ```
 
@@ -39,7 +39,7 @@ Before the first run:
 | `OUTPUT_TOPIC` | `processed` | Topic the predictions are sent to |
 | `KAFKA_SCHEMA_REGISTRY_URL` | `http://kafka-schema-registry:8081` | Schema Registry (in-cluster default) |
 | `KAFKA_STARTING_OFFSETS` | `latest` | First run only; later runs resume from the checkpoint |
-| `CHECKPOINT_PATH` | `hdfs:///data/checkpoints/weather-stream` | Where the stream remembers its position |
+| `CHECKPOINT_PATH` | `hdfs://namenode:9000/data/checkpoints/weather-stream` | Where the stream remembers its position |
 | `PREDICTION_SCHEMA_PATH` | `src/schemas/avro/crime_prediction.json` | Output schema (set in the Dockerfile) |
 | `WEATHER_AVRO_SCHEMA_FILE` | unset | Local `.avsc` fallback if no subject exists |
 
