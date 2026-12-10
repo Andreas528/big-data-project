@@ -143,6 +143,8 @@ TBLPROPERTIES (
   'avro.schema.url'='${CRIME_SCHEMA_URL}'
 );
 
+-- Legacy table from before the rename to historical_weather (metadata only).
+DROP TABLE IF EXISTS weather;
 DROP TABLE IF EXISTS historical_weather;
 CREATE EXTERNAL TABLE historical_weather (
   latitude float,
@@ -197,4 +199,5 @@ echo "==> Done"
 echo "Webserver JDBC URL: jdbc:hive2://hiveserver2:10000/${DB_NAME}"
 echo "Schema source: ${SCHEMA_REGISTRY_URL} (AvroSerDe avro.schema.url)"
 echo "Example:"
-echo "  SELECT * FROM ${DB_NAME}.weather WHERE year='2026' AND month='01' AND day='01' LIMIT 10;"
+echo "  SELECT * FROM ${DB_NAME}.historical_weather WHERE year='2026' LIMIT 10;"
+echo "  SELECT * FROM ${DB_NAME}.crime WHERE year='2026' LIMIT 10;"
