@@ -34,9 +34,17 @@ spec:
             - name: SERVICE_NAME
               value: hiveserver2
             - name: SERVICE_OPTS
-              value: "-Dhive.metastore.uris=thrift://hive-metastore:9083"
+              # The image entrypoint builds HADOOP_CLIENT_OPTS as
+              # "... -Xmx1G $SERVICE_OPTS", so this later -Xmx overrides it.
+              value: "-Dhive.metastore.uris=thrift://hive-metastore:9083 -Xmx4G"
             - name: IS_RESUME
               value: "true"
+          resources:
+            requests:
+              cpu: 100m
+              memory: 1Gi
+            limits:
+              memory: 8Gi
           ports:
             - containerPort: 10000
               name: thrift
