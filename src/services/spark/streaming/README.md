@@ -7,8 +7,9 @@
 3. publishes the result to the `processed` topic, following
    `src/schemas/avro/crime_prediction.json`.
 
-In the output, `usual` is the historical daily average divided by 24, so it can
-be compared with the hourly `predicted`.
+In the output, `usual` is the historical average for the same precinct, offense
+level, weekday, season and hour of day, so it can be compared with `predicted`.
+`main.py` calculates it; `main.py --baseline-only` does so without retraining.
 
 ## Run on the Kubernetes cluster
 
@@ -16,7 +17,7 @@ Build and push the image from the repository root, then start the stream:
 
 ```bash
 docker buildx build --platform linux/amd64 -f src/services/spark/Dockerfile \
-  -t docker.io/ekjaer/crime-spark:1.0.6 --push .
+  -t docker.io/ekjaer/crime-spark:1.0.8 --push .
 kubectl apply -f src/services/spark/weather-stream.yaml
 ```
 

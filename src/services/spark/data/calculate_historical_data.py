@@ -142,3 +142,40 @@ def generate_historical_baseline(
         )
 
     return historical_baseline
+
+
+def generate_hourly_baseline(
+    training_data: DataFrame,
+    output_path: str
+) -> None:
+    """
+    Save the usual number of crimes per hour as Parquet in HDFS.
+
+    Like the daily baseline, but also split by hour of day (New York time),
+    because far more crimes happen in the evening than in the early morning.
+    """
+
+    # One row per precinct, hour and offense level (a precinct can appear under several boroughs)
+    hourly_history = (
+        training_data
+        .groupBy("precinct", "hour", "offense_level")
+        .agg(F.sum("crime_count").alias("hourly_crime_count"))
+        .withColumn("date", F.to_date("hour"))
+        .withColumn("hour_of_day", F.hour("hour"))
+    )
+
+    hourly_baseline = (
+        add_calendar_features(hourly_history)
+        .groupBy(
+            "precinct",
+            "offense_level",
+            "weekday",
+            "season",
+            "hour_of_day"
+        )
+        .agg(
+            F.avg("hourly_crime_count").alias("historical_average")
+        )
+    )
+
+    save_historical_baseline(hourly_baseline, output_path)
