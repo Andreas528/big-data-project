@@ -1,180 +1,200 @@
-import json
+import math
+import os
 import random
 import time
 from datetime import datetime, timedelta, timezone
+from zoneinfo import ZoneInfo
 
 from confluent_kafka import Producer
 from confluent_kafka.schema_registry import SchemaRegistryClient
 from confluent_kafka.schema_registry.avro import AvroSerializer
 from confluent_kafka.serialization import SerializationContext, MessageField
 
-TOPIC = "placeholder-topic"  # use a topic that doesn't already hold weather_ingestion data
-MODEL_VERSION = "gbt-2026-11-28"
+from Kafka.config import topic, config, schema_registry_url
 
-schema_str = json.dumps({
-    "type": "record",
-    "name": "CrimeForecast",
-    "fields": [
-        {"name": "generatedAt", "type": "string"},
-        {"name": "modelVersion", "type": "string"},
-        {"name": "liveWeather", "type": {
-            "type": "record", "name": "LiveWeather", "fields": [
-                {"name": "observedAt", "type": "string"},
-                {"name": "location", "type": "string"},
-                {"name": "temperature", "type": "double"},
-                {"name": "apparentTemperature", "type": "double"},
-                {"name": "relativeHumidity", "type": "int"},
-                {"name": "precipitation", "type": "double"},
-                {"name": "windSpeed", "type": "double"},
-                {"name": "windGusts", "type": "double"},
-                {"name": "visibility", "type": "int"},
-                {"name": "isDay", "type": "boolean"},
-                {"name": "weatherCode", "type": "int"},
-                {"name": "impact", "type": {
-                    "type": "record", "name": "Impact", "fields": [
-                        {"name": "percent", "type": "double"},
-                        {"name": "drivers", "type": {"type": "array", "items": {
-                            "type": "record", "name": "Driver", "fields": [
-                                {"name": "label", "type": "string"},
-                                {"name": "percent", "type": "double"},
-                            ]}}},
-                    ]}},
-            ]}},
-        {"name": "days", "type": {"type": "array", "items": {
-            "type": "record", "name": "Day", "fields": [
-                {"name": "date", "type": "string"},
-                {"name": "weather", "type": {
-                    "type": "record", "name": "DayWeather", "fields": [
-                        {"name": "tempMin", "type": "double"},
-                        {"name": "tempMax", "type": "double"},
-                        {"name": "precipitationSum", "type": "double"},
-                        {"name": "precipitationHours", "type": "int"},
-                        {"name": "snowfallSum", "type": "double"},
-                        {"name": "windSpeedMax", "type": "double"},
-                        {"name": "weatherCode", "type": "int"},
-                    ]}},
-                {"name": "areas", "type": {"type": "array", "items": {
-                    "type": "record", "name": "Area", "fields": [
-                        {"name": "precinct", "type": "int"},
-                        {"name": "borough", "type": "string"},
-                        {"name": "predicted", "type": {
-                            "type": "record", "name": "CrimeCounts", "fields": [
-                                {"name": "felony", "type": "double"},
-                                {"name": "misdemeanor", "type": "double"},
-                                {"name": "violation", "type": "double"},
-                            ]}},
-                        {"name": "usual", "type": "CrimeCounts"},
-                    ]}}},
-            ]}}},
-    ],
-})
+TOPIC = topic  # must be the same topic the webserver reads (PREDICTION_TOPIC)
+BOOTSTRAP = config("BOOTSTRAP")
+REGISTRY_URL = schema_registry_url
+MESSAGES = int(os.getenv("MESSAGES", "5"))
+DAYS = int(os.getenv("DAYS", "3"))
+# Adds an UNKNOWN borough (no precincts) to every hour, to see how the webserver handles it.
+INCLUDE_UNKNOWN = os.getenv("INCLUDE_UNKNOWN", "0") == "1"
+NY = ZoneInfo("America/New_York")
+
+# The schema of the crime_prediction topic (same as the schema file of the project).
+schema_str = """
+{
+  "type": "record",
+  "name": "crime_prediction",
+  "namespace": "com.crimeprediction",
+  "fields": [
+    {"name": "generated_at", "type": {"type": "long", "logicalType": "timestamp-micros"}},
+    {"name": "days", "type": {"type": "array", "items": {
+      "type": "record", "name": "day", "fields": [
+        {"name": "date", "type": {"type": "int", "logicalType": "date"}},
+        {"name": "hours", "type": {"type": "array", "items": {
+          "type": "record", "name": "hour", "fields": [
+            {"name": "timestamp", "type": {"type": "long", "logicalType": "timestamp-micros"}},
+            {"name": "boroughs", "type": {"type": "array", "items": {
+              "type": "record", "name": "borough_prediction", "fields": [
+                {"name": "borough", "type": {"type": "enum", "name": "borough",
+                  "symbols": ["MANHATTAN", "BROOKLYN", "STATEN_ISLAND", "QUEENS", "BRONX", "UNKNOWN"]}},
+                {"name": "weather", "type": {"type": "record", "name": "weather", "fields": [
+                  {"name": "latitude", "type": "float"},
+                  {"name": "longitude", "type": "float"},
+                  {"name": "timezone", "type": "string"},
+                  {"name": "temperature", "type": "float"},
+                  {"name": "humidity", "type": "int"},
+                  {"name": "precipitation", "type": "float"},
+                  {"name": "wind_gusts", "type": "float"},
+                  {"name": "rain", "type": "float"},
+                  {"name": "snowfall", "type": "float"},
+                  {"name": "wind_speed", "type": "float"},
+                  {"name": "visibility", "type": "int"}
+                ]}},
+                {"name": "precincts", "type": {"type": "array", "items": {
+                  "type": "record", "name": "precinct_prediction", "fields": [
+                    {"name": "precinct", "type": "int"},
+                    {"name": "offense_levels", "type": {"type": "array", "items": {
+                      "type": "record", "name": "offense_prediction", "fields": [
+                        {"name": "offense_level", "type": "string"},
+                        {"name": "usual", "type": "float"},
+                        {"name": "predicted", "type": "float"}
+                      ]}}}
+                  ]}}}
+              ]}}}
+          ]}}}
+      ]}}}
+  ]
+}
+"""
 
 PRECINCTS = {
     "MANHATTAN": [1, 5, 6, 7, 9, 10, 13, 14, 17, 18, 19, 20, 22, 23, 24, 25, 26, 28, 30, 32, 33, 34],
     "BRONX": [40, 41, 42, 43, 44, 45, 46, 47, 48, 49, 50, 52],
     "BROOKLYN": [60, 61, 62, 63, 66, 67, 68, 69, 70, 71, 72, 73, 75, 76, 77, 78, 79, 81, 83, 84, 88, 90, 94],
     "QUEENS": list(range(100, 116)),
-    "STATEN ISLAND": [120, 121, 122, 123],
+    "STATEN_ISLAND": [120, 121, 122, 123],
 }
-
-WEATHER_CODES = [0, 1, 2, 3, 61, 63, 71]
-
-
-def iso(dt):
-    return dt.strftime("%Y-%m-%dT%H:%M:%S.000Z")
+COORDS = {
+    "MANHATTAN": (40.78, -73.97),
+    "BRONX": (40.85, -73.87),
+    "BROOKLYN": (40.65, -73.95),
+    "QUEENS": (40.73, -73.79),
+    "STATEN_ISLAND": (40.58, -74.15),
+    "UNKNOWN": (40.71, -74.01),
+}
+OFFENSE_LEVELS = ["FELONY", "MISDEMEANOR", "VIOLATION"]
 
 
 def baseline(precinct):
-    """Stable 'usual' level per precinct so values don't jump between runs."""
+    """Stable expected crimes per DAY for each offense level, so values don't jump between runs."""
     rng = random.Random(precinct)
-    felony = rng.uniform(1.0, 10.0)
+    felony = rng.uniform(5.0, 15.0)
     return {
-        "felony": felony,
-        "misdemeanor": felony * rng.uniform(1.2, 2.5),
-        "violation": felony * rng.uniform(0.3, 0.6),
+        "FELONY": felony,
+        "MISDEMEANOR": felony * rng.uniform(1.2, 2.5),
+        "VIOLATION": felony * rng.uniform(0.3, 0.6),
     }
 
 
-def make_area(precinct, borough, day_factor):
-    base = baseline(precinct)
-    usual = {k: round(v * random.uniform(0.97, 1.03), 2) for k, v in base.items()}
-    predicted = {k: round(v * day_factor * random.uniform(0.93, 1.07), 2) for k, v in usual.items()}
-    return {"precinct": precinct, "borough": borough, "predicted": predicted, "usual": usual}
+def hour_share(hour_of_day):
+    """Share of a day's crimes in this hour (sums to about 1 over 24 hours)."""
+    return (1 + 0.5 * math.sin((hour_of_day - 9) / 24 * 2 * math.pi)) / 24
 
 
-def make_day(date):
-    temp_min = round(random.uniform(-5, 10), 1)
-    temp_max = round(temp_min + random.uniform(4, 10), 1)
-    rainy = random.random() < 0.4
-    precip_hours = random.randint(1, 12) if rainy else 0
-    day_factor = 1 + (temp_max - 10) * 0.005  # warmer -> slightly more crime
+def make_weather(borough, local_hour, day_temp, rainy):
+    lat, lon = COORDS[borough]
+    temp = day_temp + 4 * math.sin((local_hour - 9) / 24 * 2 * math.pi) + random.uniform(-0.5, 0.5)
+    raining = rainy and random.random() < 0.6
+    rain = round(random.uniform(0.1, 1.5), 2) if raining else 0.0
+    snow = round(rain * 1.0, 2) if (raining and temp < 0) else 0.0
     return {
-        "date": date.strftime("%Y-%m-%d"),
-        "weather": {
-            "tempMin": temp_min,
-            "tempMax": temp_max,
-            "precipitationSum": round(random.uniform(0.3, 5), 1) if rainy else 0.0,
-            "precipitationHours": precip_hours,
-            "snowfallSum": 0.0,
-            "windSpeedMax": float(random.randint(10, 45)),
-            "weatherCode": 61 if rainy else random.choice([0, 1, 2, 3]),
-        },
-        "areas": [
-            make_area(p, borough, day_factor)
-            for borough, precincts in PRECINCTS.items()
-            for p in precincts
+        "latitude": lat,
+        "longitude": lon,
+        "timezone": "America/New_York",
+        "temperature": round(temp, 1),
+        "humidity": random.randint(40, 95),
+        "precipitation": rain,  # mm
+        "wind_gusts": round(random.uniform(15, 45), 1),
+        "rain": rain,
+        "snowfall": snow,
+        "wind_speed": round(random.uniform(3, 30), 1),
+        "visibility": random.choice([10000, 16000, 24000]),
+    }
+
+
+def make_hour(timestamp, local_hour, day_temp, rainy, day_factor):
+    boroughs = []
+    for borough, precincts in PRECINCTS.items():
+        boroughs.append({
+            "borough": borough,
+            "weather": make_weather(borough, local_hour, day_temp, rainy),
+            "precincts": [
+                {
+                    "precinct": p,
+                    "offense_levels": [
+                        {
+                            "offense_level": level,
+                            "usual": round(base * hour_share(local_hour), 4),
+                            "predicted": round(base * hour_share(local_hour) * day_factor * random.uniform(0.93, 1.07),
+                                               4),
+                        }
+                        for level, base in baseline(p).items()
+                    ],
+                }
+                for p in precincts
+            ],
+        })
+    if INCLUDE_UNKNOWN:
+        boroughs.append({"borough": "UNKNOWN", "weather": make_weather("UNKNOWN", local_hour, day_temp, rainy),
+                         "precincts": []})
+    return {"timestamp": timestamp, "boroughs": boroughs}
+
+
+def make_day(day_date):
+    day_temp = random.uniform(-3, 12)
+    rainy = random.random() < 0.4
+    day_factor = 1 + (day_temp - 8) * 0.005  # warmer -> slightly more crime
+    start = datetime(day_date.year, day_date.month, day_date.day, tzinfo=NY).astimezone(timezone.utc)
+    return {
+        "date": day_date,
+        "hours": [
+            make_hour(start + timedelta(hours=h), h, day_temp, rainy, day_factor)
+            for h in range(24)
         ],
     }
 
 
-def make_forecast():
-    now = datetime.now(timezone.utc)
-    temp = round(random.uniform(-5, 20), 1)
-    temp_impact = round(random.uniform(-3, 3), 1)
+def make_prediction():
+    today = datetime.now(NY).date()  # days are New York days
     return {
-        "generatedAt": iso(now),
-        "modelVersion": MODEL_VERSION,
-        "liveWeather": {
-            "observedAt": iso(now - timedelta(minutes=10)),
-            "location": "Brooklyn (40.65, -73.95)",
-            "temperature": temp,
-            "apparentTemperature": round(temp - random.uniform(0, 3), 1),
-            "relativeHumidity": random.randint(30, 95),
-            "precipitation": 0.0,
-            "windSpeed": float(random.randint(3, 30)),
-            "windGusts": float(random.randint(15, 45)),
-            "visibility": 24000,
-            "isDay": 7 <= now.hour < 17,
-            "weatherCode": random.choice(WEATHER_CODES),
-            "impact": {
-                "percent": temp_impact,
-                "drivers": [{"label": "Temperature", "percent": temp_impact}],
-            },
-        },
-        "days": [make_day(now + timedelta(days=d)) for d in range(3)],
+        "generated_at": datetime.now(timezone.utc),
+        "days": [make_day(today + timedelta(days=d)) for d in range(DAYS)],
     }
 
 
-registry = SchemaRegistryClient({"url": "http://localhost:8081"})
-serializer = AvroSerializer(registry, schema_str)
-producer = Producer({"bootstrap.servers": "localhost:9092"})
+if __name__ == "__main__":
+    registry = SchemaRegistryClient({"url": REGISTRY_URL})
+    serializer = AvroSerializer(registry, schema_str)
+    producer = Producer({"bootstrap.servers": BOOTSTRAP})
 
 
-def delivery_report(err, msg):
-    if err:
-        print(f"Delivery failed: {err}")
-    else:
-        print(f"Delivered to {msg.topic()} [partition {msg.partition()}] @ offset {msg.offset()}")
+    def delivery_report(err, msg):
+        if err:
+            print(f"Delivery failed: {err}")
+        else:
+            print(f"Delivered {len(msg.value())} bytes to {msg.topic()} "
+                  f"[partition {msg.partition()}] @ offset {msg.offset()}")
 
 
-for _ in range(5):
-    producer.produce(
-        topic=TOPIC,
-        key="forecast",
-        value=serializer(make_forecast(), SerializationContext(TOPIC, MessageField.VALUE)),
-        on_delivery=delivery_report,
-    )
-    producer.poll(0)
-    time.sleep(5)
+    for _ in range(MESSAGES):
+        producer.produce(
+            topic=TOPIC,
+            value=serializer(make_prediction(), SerializationContext(TOPIC, MessageField.VALUE)),
+            on_delivery=delivery_report,
+        )
+        producer.poll(0)
+        time.sleep(5)
 
-producer.flush()
+    producer.flush()

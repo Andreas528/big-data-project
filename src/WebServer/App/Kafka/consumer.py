@@ -4,7 +4,8 @@ from confluent_kafka import Consumer
 
 from Kafka.config import config, topic
 from Kafka.avro_deserializer import decode
-from Kafka.store import save
+from Kafka.store import store
+from forecast import convert
 
 consumer = Consumer(config)
 consumer.subscribe([topic])
@@ -32,9 +33,7 @@ def process_message(message):
         return
     if message.key() is None:
         return
-
-    key = message.key().decode("utf-8")
-    save(key, data)
+    store(convert(data))
 
 def run():
     try:
