@@ -1,9 +1,10 @@
 import { describe, expect, it } from 'vitest';
-import type { DayForecast } from '../api/types';
+import { toForecast } from '../api/adapter';
 import { buildMockForecast } from '../api/mock';
+import { forecastResponseSchema, type DayForecast } from '../api/types';
 import { buildAreaRows, cityTotals, hasPrecinctData } from './aggregate';
-import { changeScale, countScale, NO_DATA_COLOR, niceChangeExtent } from './colors';
-import { addDays, dayLabel, newYorkDate } from './dates';
+import { changeScale, countScale, NO_DATA_COLOR, niceChangeExtent, quantile } from './colors';
+import { addDays, currentHourIndex, dayLabel, hourLabel, hourRange, newYorkDate, newYorkTimeToUtc } from './dates';
 import * as fmt from './format';
 import { boroughForPrecinct, precinctName } from './geo';
 import { buildInsights } from './insights';
@@ -65,6 +66,17 @@ describe('colors', () => {
     expect(scale.ticks).toEqual(['−20%', 'Usual', '+20%']);
     expect(countScale(40).ticks).toEqual(['0', '20', '40']);
   });
+
+  it('uses halves for the small numbers of a single hour', () => {
+    expect(countScale(1.3).ticks).toEqual(['0', '0.75', '1.5']);
+    expect(countScale(0.1).ticks).toEqual(['0', '0.25', '0.5']);
+  });
+
+  it('takes a percentile so a few extreme areas do not set the scale', () => {
+    const values = [...Array.from({ length: 95 }, () => 0.1), 5, 5, 5, 5, 5];
+    expect(quantile(values, 0.9)).toBe(0.1);
+    expect(quantile([], 0.9)).toBe(0);
+  });
 });
 
 describe('format and dates', () => {
@@ -76,6 +88,22 @@ describe('format and dates', () => {
     expect(fmt.temperatureRange(2, 8, 'metric')).toBe('2°–8°C');
     expect(fmt.precipitation(25.4, 'us')).toBe('1.0 in');
     expect(fmt.describeChange(-0.2)).toBe('20% below usual');
+    expect(fmt.amount(0.84)).toBe('0.8');
+    expect(fmt.amount(1412.3)).toBe('1,412');
+  });
+
+  it('turns New York hours into UTC and back, in winter and summer', () => {
+    expect(newYorkTimeToUtc('2026-12-10', 14).toISOString()).toBe('2026-12-10T19:00:00.000Z');
+    expect(newYorkTimeToUtc('2026-07-01', 0).toISOString()).toBe('2026-07-01T04:00:00.000Z');
+    expect(hourLabel('2026-12-10T19:00:00Z')).toBe('14:00');
+    expect(hourRange('2026-12-10T19:00:00Z')).toBe('14:00–15:00');
+  });
+
+  it('finds the hour that contains now', () => {
+    const hours = ['2026-12-10T05:00:00Z', '2026-12-10T06:00:00Z', '2026-12-10T07:00:00Z'];
+    expect(currentHourIndex(hours, new Date('2026-12-10T06:30:00Z'))).toBe(1);
+    expect(currentHourIndex(hours, new Date('2026-12-09T23:00:00Z'))).toBe(0);
+    expect(currentHourIndex(hours, new Date('2026-12-11T12:00:00Z'))).toBe(2);
   });
 
   it('knows New York dates and day labels', () => {
@@ -98,7 +126,7 @@ describe('format and dates', () => {
 
 describe('insights', () => {
   it('produces a handful of sentences from the demo data', () => {
-    const forecast = buildMockForecast(new Date('2026-12-02T17:30:00Z'));
+    const forecast = toForecast(forecastResponseSchema.parse(buildMockForecast(new Date('2026-12-02T17:30:00Z'))));
     const insights = buildInsights(forecast, 1, 'precinct', ['felony', 'misdemeanor', 'violation'], '2026-12-02');
     expect(insights.length).toBeGreaterThanOrEqual(3);
     expect(insights.length).toBeLessThanOrEqual(5);

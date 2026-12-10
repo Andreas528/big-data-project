@@ -8,7 +8,7 @@
  */
 
 export const APP_TITLE = 'NYC crime forecast';
-export const APP_SUBTITLE = 'Expected crimes for the next three days, adjusted for the weather';
+export const APP_SUBTITLE = 'Expected crimes for the next three days, hour by hour, adjusted for the weather';
 
 const env = import.meta.env;
 const query = new URLSearchParams(window.location.search);
@@ -16,7 +16,7 @@ const query = new URLSearchParams(window.location.search);
 /**
  * Where the data comes from:
  *  - 'mock': demo data generated in the browser (no webserver needed)
- *  - 'live': the real webserver's /api endpoints
+ *  - 'live': the real webserver's /api/forecast
  *
  * You can also override it per visit with ?mode=mock or ?mode=live in the URL.
  */
@@ -41,12 +41,16 @@ function seconds(value: string | undefined, fallbackSeconds: number): number {
 export const REFRESH_INTERVAL_MS = seconds(env.VITE_REFRESH_SECONDS, 300);
 /** After a failed request, try again sooner than the normal interval. */
 export const RETRY_INTERVAL_MS = seconds(env.VITE_RETRY_SECONDS, 30);
-/** Correlations only change when the model is retrained. */
-export const CORRELATIONS_REFRESH_MS = 60 * 60 * 1000;
 /** Show a warning when the newest predictions are older than this. */
 export const STALE_AFTER_MS = seconds(env.VITE_STALE_AFTER_SECONDS, 15 * 60);
 /** Give up on a request after this long. */
 export const REQUEST_TIMEOUT_MS = 15_000;
+/** The report PDF can take a while: the report service asks Hive first. */
+export const REPORT_TIMEOUT_MS = 120_000;
+/** Where the report comes from (the webserver passes it on from the report service). */
+export const REPORT_PATH = '/api/report.pdf';
+/** How long each hour is shown when the time slider plays. */
+export const PLAY_STEP_MS = 700;
 
 /** The map opens on this view before the boundaries have loaded. */
 export const NYC_CENTER: [number, number] = [40.7, -73.94];

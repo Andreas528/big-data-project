@@ -1,9 +1,14 @@
-import type { Borough, ByLevel, DayForecast, OffenseLevel } from '../api/types';
+import type { AreaForecast, Borough, ByLevel, OffenseLevel } from '../api/types';
 import { boroughName, precinctName } from './geo';
 
 export type ViewLevel = 'precinct' | 'borough';
 
-/** One area (precinct or borough) on one day, ready to show. */
+/** Anything with a row per precinct: one hour or one whole day. */
+export interface AreaSource {
+  areas: AreaForecast[];
+}
+
+/** One area (precinct or borough) in one hour or on one day, ready to show. */
 export interface AreaRow {
   /** Matches the map feature: "75" or "BROOKLYN". */
   key: string;
@@ -58,46 +63,45 @@ function makeRow(
 }
 
 /** True if the webserver sends one row per precinct (not just per borough). */
-export function hasPrecinctData(day: DayForecast): boolean {
-  return day.areas.some((a) => a.precinct !== null);
+export function hasPrecinctData(source: AreaSource): boolean {
+  return source.areas.some((a) => a.precinct !== null);
 }
 
 /**
- * Turns one day of the API response into rows for the chosen view.
- * Borough rows are the sum of all rows in that borough, so the borough view
- * works whether the webserver sends precinct rows or borough rows.
+ * Turns one hour or one day into rows for the chosen view.
+ * Borough rows are the sum of all precincts in that borough.
  */
-export function buildAreaRows(day: DayForecast, view: ViewLevel, levels: readonly OffenseLevel[]): AreaRow[] {
+export function buildAreaRows(source: AreaSource, view: ViewLevel, levels: readonly OffenseLevel[]): AreaRow[] {
   if (view === 'precinct') {
-    return day.areas
+    return source.areas
       .filter((a) => a.precinct !== null)
       .map((a) => makeRow(String(a.precinct), precinctName(a.precinct!), a.borough, a.precinct, a.predicted, a.usual, levels));
   }
 
   const sums = new Map<Borough, { predicted: ByLevel; usual: ByLevel }>();
-  for (const a of day.areas) {
+  for (const a of source.areas) {
     const current = sums.get(a.borough) ?? { predicted: ZERO, usual: ZERO };
     sums.set(a.borough, { predicted: addLevels(current.predicted, a.predicted), usual: addLevels(current.usual, a.usual) });
   }
   return [...sums].map(([borough, s]) => makeRow(borough, boroughName(borough), borough, null, s.predicted, s.usual, levels));
 }
 
-/** Citywide totals for one day. */
-export function cityTotals(day: DayForecast, levels: readonly OffenseLevel[]): Totals {
+/** Citywide totals for one hour or one day. */
+export function cityTotals(source: AreaSource, levels: readonly OffenseLevel[]): Totals {
   let predicted = 0;
   let usual = 0;
-  for (const a of day.areas) {
+  for (const a of source.areas) {
     predicted += sumLevels(a.predicted, levels);
     usual += sumLevels(a.usual, levels);
   }
   return { predicted, usual, change: changeOf(predicted, usual) };
 }
 
-/** Citywide change per offense level for one day. */
-export function changeByLevel(day: DayForecast): Record<OffenseLevel, number | null> {
+/** Citywide change per offense level for one hour or one day. */
+export function changeByLevel(source: AreaSource): Record<OffenseLevel, number | null> {
   let predicted = ZERO;
   let usual = ZERO;
-  for (const a of day.areas) {
+  for (const a of source.areas) {
     predicted = addLevels(predicted, a.predicted);
     usual = addLevels(usual, a.usual);
   }

@@ -1,23 +1,18 @@
 import type { ZodType } from 'zod';
 import { API_BASE_URL, API_MODE, REQUEST_TIMEOUT_MS } from '../config';
-import { mockCorrelations, mockForecast } from './mock';
-import {
-  correlationsResponseSchema,
-  forecastResponseSchema,
-  type CorrelationsResponse,
-  type ForecastResponse,
-} from './types';
+import { toForecast } from './adapter';
+import { mockForecast } from './mock';
+import { forecastResponseSchema, type Forecast } from './types';
 
 /**
- * The only two calls the frontend makes. In mock mode they return demo data,
- * in live mode they call the webserver (see docs/API.md for the contract).
+ * The one data call the frontend makes. In mock mode it returns demo data,
+ * in live mode it calls the webserver (see docs/API.md for the contract).
+ * Either way the response is checked against the schema and then turned
+ * into per-hour and per-day numbers (src/api/adapter.ts).
  */
-export function fetchForecast(): Promise<ForecastResponse> {
-  return API_MODE === 'mock' ? mockForecast() : getJson('/api/forecast', forecastResponseSchema);
-}
-
-export function fetchCorrelations(): Promise<CorrelationsResponse> {
-  return API_MODE === 'mock' ? mockCorrelations() : getJson('/api/correlations', correlationsResponseSchema);
+export async function fetchForecast(): Promise<Forecast> {
+  const response = API_MODE === 'mock' ? await mockForecast() : await getJson('/api/forecast', forecastResponseSchema);
+  return toForecast(response);
 }
 
 /**
@@ -43,10 +38,11 @@ export function toApiError(error: unknown): ApiError {
 }
 
 /**
- * If a required field is missing but its snake_case twin is there
- * (generated_at instead of generatedAt), say so: a common Python slip.
+ * If a required field is missing but its camelCase twin is there
+ * (generatedAt instead of generated_at), say so. The contract uses the Avro
+ * schema's snake_case names.
  */
-function snakeCaseHint(body: unknown, path: readonly PropertyKey[]): string {
+function camelCaseHint(body: unknown, path: readonly PropertyKey[]): string {
   const key = path[path.length - 1];
   if (typeof key !== 'string') return '';
   let parent: unknown = body;
@@ -55,11 +51,11 @@ function snakeCaseHint(body: unknown, path: readonly PropertyKey[]): string {
     parent = (parent as Record<PropertyKey, unknown>)[part];
   }
   if (parent === null || typeof parent !== 'object' || key in parent) return '';
-  const snake = key.replace(/[A-Z]/g, (c) => `_${c.toLowerCase()}`);
-  return snake !== key && snake in parent ? ` (found "${snake}": use camelCase, "${key}")` : '';
+  const camel = key.replace(/_([a-z])/g, (_, c: string) => c.toUpperCase());
+  return camel !== key && camel in parent ? ` (found "${camel}": use the Avro name, "${key}")` : '';
 }
 
-/** ["days", 0, "areas", 3, "predicted"] -> "days[0].areas[3].predicted" */
+/** ["days", 0, "hours", 3, "timestamp"] -> "days[0].hours[3].timestamp" */
 function formatPath(path: readonly PropertyKey[]): string {
   if (path.length === 0) return '(whole response)';
   return path
@@ -121,7 +117,7 @@ async function getJson<T>(path: string, schema: ZodType<T>): Promise<T> {
   if (!parsed.success) {
     const details = parsed.error.issues
       .slice(0, 8)
-      .map((issue) => `${formatPath(issue.path)}: ${issue.message}${snakeCaseHint(body, issue.path)}`);
+      .map((issue) => `${formatPath(issue.path)}: ${issue.message}${camelCaseHint(body, issue.path)}`);
     if (parsed.error.issues.length > 8) details.push(`...and ${parsed.error.issues.length - 8} more problems.`);
     throw new ApiError(
       `${url} returned data in a different format than the frontend expects (see docs/API.md).`,

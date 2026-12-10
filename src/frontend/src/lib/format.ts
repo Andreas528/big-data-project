@@ -43,6 +43,11 @@ export function count(n: number): string {
   return Math.round(n).toLocaleString('en-US');
 }
 
+/** Like count, but keeps one decimal below 10, for hourly numbers: 0.8, 3.4, 12 */
+export function amount(n: number): string {
+  return Math.abs(n) < 10 ? (Math.round(n * 10) / 10).toFixed(1) : count(n);
+}
+
 /** 0.123 -> "+12%", -0.04 -> "−4%", 0.001 -> "±0%" */
 export function percentChange(change: number | null): string {
   if (change === null) return 'n/a';
@@ -64,10 +69,4 @@ export function describeChange(change: number | null): string {
   const pct = Math.round(change * 100);
   if (pct === 0) return 'about as usual';
   return `${Math.abs(pct)}% ${pct > 0 ? 'above' : 'below'} usual`;
-}
-
-/** Correlation coefficient: 0.46 -> "+0.46" */
-export function coefficient(r: number): string {
-  if (Math.abs(r) < 0.005) return '0.00';
-  return r > 0 ? `+${r.toFixed(2)}` : `${MINUS}${Math.abs(r).toFixed(2)}`;
 }

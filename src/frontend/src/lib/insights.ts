@@ -1,6 +1,6 @@
-import type { DayForecast, ForecastResponse, OffenseLevel } from '../api/types';
+import type { DayForecast, Forecast, OffenseLevel } from '../api/types';
 import { buildAreaRows, changeByLevel, cityTotals, type ViewLevel } from './aggregate';
-import { addDays, dayPhrase, weekdayName } from './dates';
+import { addDays, dayPhrase, hourLabel, weekdayName } from './dates';
 import * as fmt from './format';
 import { boroughName } from './geo';
 import { LEVEL_LABELS } from './labels';
@@ -57,7 +57,7 @@ function weatherReason(day: DayForecast, days: DayForecast[], direction: 'up' | 
 }
 
 /** Which forecast day stands out citywide. */
-export function periodInsight(forecast: ForecastResponse, levels: readonly OffenseLevel[], today: string): Insight {
+export function periodInsight(forecast: Forecast, levels: readonly OffenseLevel[], today: string): Insight {
   const days = forecast.days;
   const totals = days.map((d) => cityTotals(d, levels));
   if (days.length === 1) {
@@ -93,19 +93,24 @@ export function boroughInsight(day: DayForecast, levels: readonly OffenseLevel[]
   return { tone: 'up', text: `${capitalize(when)}, ${list} ${risers.length > 1 ? 'are' : 'is'} furthest above usual.` };
 }
 
-/** Whether the live weather pushes today's prediction up or down. */
-export function liveInsight(forecast: ForecastResponse): Insight | null {
-  const impact = forecast.liveWeather?.impact;
-  if (!impact || Math.abs(impact.percent) < 0.5) return null;
+/** The hour of the day where citywide crime is furthest above usual. */
+export function peakHourInsight(forecast: Forecast, day: DayForecast, levels: readonly OffenseLevel[], today: string): Insight | null {
+  const hours = forecast.hours.filter((h) => h.date === day.date);
+  let best: { timestamp: string; change: number } | null = null;
+  for (const hour of hours) {
+    const change = cityTotals(hour, levels).change;
+    if (change !== null && (best === null || change > best.change)) best = { timestamp: hour.timestamp, change };
+  }
+  if (!best || best.change < 0.03) return null;
   return {
-    tone: impact.percent > 0 ? 'up' : 'down',
-    text: `The current weather is pushing today's forecast ${impact.percent > 0 ? 'up' : 'down'} by ${Math.abs(impact.percent).toFixed(1)}%.`,
+    tone: 'up',
+    text: `${capitalize(dayPhrase(day.date, today))}, crime is furthest above usual around ${hourLabel(best.timestamp)} (${fmt.percentChange(best.change)} citywide).`,
   };
 }
 
 /** All insights for the selected day, view and offense levels (at most five). */
 export function buildInsights(
-  forecast: ForecastResponse,
+  forecast: Forecast,
   dayIndex: number,
   view: ViewLevel,
   levels: readonly OffenseLevel[],
@@ -121,9 +126,9 @@ export function buildInsights(
   insights.push(periodInsight(forecast, levels, today));
   insights.push(boroughInsight(day, levels, today));
 
-  // 3. Is the live weather moving today's numbers?
-  const live = liveInsight(forecast);
-  if (live) insights.push(live);
+  // 3. Which hour of the selected day stands out?
+  const peak = peakHourInsight(forecast, day, levels, today);
+  if (peak) insights.push(peak);
 
   // 4. Where is the most crime expected, and 5. where is the biggest jump?
   const rows = buildAreaRows(day, view, levels);

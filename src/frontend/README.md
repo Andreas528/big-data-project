@@ -4,32 +4,34 @@ The dashboard for the Group 3 "Crime in USA" project. It shows the NYPD where
 crime is expected to be above or below usual over the next three days, based
 on the weather.
 
-![The dashboard with Friday selected, the 70th Precinct opened and a tooltip on the 112th](docs/screenshot.png)
+![The dashboard on Saturday at 18:00, with the time slider under the map and the 112th Precinct opened](docs/screenshot.png)
 
 It is a **React** app written in **TypeScript** and built with **Vite**. It
-talks to your webserver through two JSON endpoints (`/api/forecast` and
-`/api/correlations`). Until the webserver exists it runs on **demo data**
-generated in the browser, so you can work on it today.
+gets its data from your webserver: `/api/forecast` is the newest
+`crime_prediction` record from Spark (3 days × 24 hours × 5 boroughs, per
+precinct and offense level), and `/api/report.pdf` is the report PDF from the
+report service. Without a webserver it runs on **demo data** generated in the
+browser, in exactly the same layout.
 
 | Requirement | Where it is in the dashboard |
 | --- | --- |
-| F1: live weather from New York | "Weather right now" panel, including whether it pushes today's prediction up or down |
-| F2: map of predicted crime, updated every 5 minutes, at least borough level | The map: precinct or borough view, colored by change from usual or by expected crimes |
-| F3: correlation between weather and crime | "How weather relates to crime" panel |
-| F4: report of predicted crime from the weather forecast | "Create report" button: a printable 3-day report, saved as PDF, plus a CSV download |
+| F1: live weather from New York | "Weather this hour" panel: the weather for the hour on the slider, citywide and per borough |
+| F2: map of predicted crime, updated every 5 minutes, at least borough level | The map: precinct or borough view, colored by change from usual or by expected crimes, with a time slider under it (one step per hour, like a weather radar) |
+| F4: report of predicted crime from the weather forecast | "Report (PDF)" button: shows the report PDF from the report service, with **Download PDF** |
 | NF1: the interface updates every 5 minutes | Automatic refresh every 5 minutes, a status pill in the header and a warning when predictions stop arriving |
 
-Other things it does: switch day (Today, Tomorrow, the day after) with the
-buttons or the forecast tiles, filter by offense level (felonies,
-misdemeanors, violations), click an area for a 3-day breakdown, a "Where to
-add patrols" ranking, auto-written key insights, °F/°C, a layout for phones,
-and clear error messages that tell you exactly which field the webserver got
-wrong.
+Other things it does: slide or play through the 72 forecast hours (the bars
+above the slider show the busy hours), switch day (Today, Tomorrow, the day
+after) with the buttons or the forecast tiles, filter by offense level
+(felonies, misdemeanors, violations), click an area for a 3-day breakdown, a
+"Where to add patrols" ranking, auto-written key insights, °F/°C, a layout for
+phones, and clear error messages that tell you exactly which field the
+webserver got wrong.
 
 The other guides:
 
 - [docs/INTEGRATION.md](docs/INTEGRATION.md): connecting the real webserver, and deploying (Docker, or served by the webserver)
-- [docs/API.md](docs/API.md): the exact JSON the webserver must send (the contract)
+- [docs/API.md](docs/API.md): the exact JSON the webserver must send (the contract, with the Avro schema)
 
 ---
 
@@ -183,12 +185,15 @@ You'll see something like:
 Open **http://localhost:5173** in your browser. You should see:
 
 - the map of New York with the precincts colored blue (below usual), grey
-  (as usual) or red (above usual)
+  (as usual) or red (above usual) for the current hour
+- the time slider under the map, with a bar per hour
 - **"Demo data"** in the header, and a note saying the data is generated in the browser
-- the three day tiles, live weather, insights, chart, ranking and correlations on the right
+- the three day tiles, the weather this hour, insights, chart and ranking on the right
 
-Try it: click **Tomorrow**, click a precinct, hover over the map, switch to
-**Boroughs**, untick **Violations**, press **Create report**.
+Try it: drag the slider or press ▶, click **Tomorrow**, click a precinct,
+hover over the map, switch to **Boroughs**, untick **Violations**, press
+**Report (PDF)** (the report comes from the webserver, so in demo mode it
+shows an error unless a webserver runs on `API_PROXY_TARGET`).
 
 The terminal must stay open while you work. **Ctrl+C** stops the server.
 
@@ -266,9 +271,8 @@ frontend/
 │   ├── INTEGRATION.md          Connecting the webserver and deploying
 │   ├── screenshot.png
 │   └── examples/
-│       ├── forecast.json       A complete, valid /api/forecast response
-│       ├── correlations.json   A complete, valid /api/correlations response
-│       └── fake_webserver.py   A tiny FastAPI server that serves the two examples
+│       ├── forecast.json       A valid /api/forecast response (3 precincts per borough)
+│       └── fake_webserver.py   A tiny FastAPI server: the example plus a placeholder PDF
 └── src/
     ├── main.tsx                Starts React and loads the CSS
     ├── App.tsx                 The whole page: holds the state, passes data down
@@ -276,40 +280,40 @@ frontend/
     ├── index.css               All styles (colors are CSS variables at the top)
     ├── env.d.ts                Lists the VITE_* settings for TypeScript
     ├── api/
-    │   ├── types.ts            THE CONTRACT: the shape of both responses (zod schemas)
-    │   ├── client.ts           Fetches /api/... and explains any problem
-    │   ├── mock.ts             Generates demo data with the same shape
-    │   └── contract.test.ts    Tests that mock data and docs/examples match the contract
+    │   ├── types.ts            THE CONTRACT: Spark's crime_prediction layout (zod schema)
+    │   ├── adapter.ts          Turns the response into hours (map) and days (panels)
+    │   ├── client.ts           Fetches /api/forecast and explains any problem
+    │   ├── mock.ts             Generates demo data in the same layout
+    │   └── contract.test.ts    Tests the contract, the adapter, mock data and docs/examples
     ├── hooks/
     │   ├── usePolling.ts       Fetch now, then every 5 minutes; retry after errors
     │   ├── useGeoData.ts       Loads the map boundaries once
     │   └── useStoredState.ts   Remembers °F/°C in the browser
     ├── lib/                    Plain functions, no React (easy to test)
-    │   ├── aggregate.ts        API data -> rows per precinct/borough, totals, % change
+    │   ├── aggregate.ts        An hour or a day -> rows per precinct/borough, totals, % change
     │   ├── colors.ts           Map color scales and chart colors
-    │   ├── dates.ts            New York dates, "Today"/"Tomorrow", times
+    │   ├── dates.ts            New York dates and hours, "Today"/"Tomorrow", times
     │   ├── format.ts           Numbers, percentages, °F/°C, inches/mm, mph/km/h
     │   ├── geo.ts              Precinct names, borough lookup, reading GeoJSON files
     │   ├── insights.ts         Writes the "What stands out" sentences
     │   ├── labels.ts           Offense level names
-    │   ├── report.ts           CSV export
     │   ├── status.ts           Works out "Live", "Delayed", "Offline", ...
-    │   ├── weather.ts          Weather codes -> labels and icons
+    │   ├── weather.ts          Rain, snow and weather codes -> labels and icons
     │   └── lib.test.ts         Tests for the functions above
     └── components/             The pieces of the page
-        ├── Header.tsx          Title, status pill, °F/°C, refresh, "Create report"
+        ├── Header.tsx          Title, status pill, °F/°C, refresh, "Report (PDF)"
         ├── FilterBar.tsx       Day, areas, color mode, offense levels
         ├── StatusBanner.tsx    Error, delay and demo messages
         ├── CrimeMap.tsx        The Leaflet map, tooltips, labels, selection
         ├── MapLegend.tsx       Legend in the corner of the map
+        ├── TimeSlider.tsx      The hour slider under the map, with play and "Now"
         ├── AreaDetails.tsx     Card for the clicked precinct or borough
         ├── ForecastDays.tsx    The three day tiles (click to switch day)
-        ├── LiveWeatherPanel.tsx  Weather right now and its effect (F1)
+        ├── HourWeatherPanel.tsx  Weather in the selected hour (F1)
         ├── InsightsPanel.tsx   "What stands out"
         ├── TrendPanel.tsx      Expected vs. usual line chart, with table view
         ├── AreaRanking.tsx     "Where to add patrols"
-        ├── CorrelationsPanel.tsx  Weather vs. crime correlations (F3)
-        ├── ReportView.tsx      Printable report and CSV (F4)
+        ├── ReportViewer.tsx    Shows and downloads the report PDF (F4)
         └── common.tsx          Small shared pieces: panels, buttons, icons
 ```
 
@@ -318,14 +322,16 @@ frontend/
 ```
  webserver ──JSON──> api/client.ts ──> hooks/usePolling.ts ──> App.tsx ──props──> components
  (or api/mock.ts)    checks it against    fetches every 5 min     holds what the      only display
-                     api/types.ts         keeps the last good     person selected     what they get
-                                          data on errors          (day, filters...)
+                     api/types.ts, then   keeps the last good     person selected     what they get
+                     api/adapter.ts makes data on errors          (hour, filters...)
+                     hours and days
 ```
 
 Data flows one way: **down** from `App.tsx` into components as props. When
 someone clicks something, the component calls a function it got from `App`
 (for example `onSelectDay`), `App` updates its state, and React redraws what
-changed.
+changed. The map shows the hour on the slider; the panels on the right show
+the whole day that hour belongs to.
 
 ---
 
@@ -375,18 +381,18 @@ export function InsightsPanel({ insights }: { insights: Insight[] }) {
 **State** is data that changes while the page is open. It lives in `App.tsx`:
 
 ```tsx
-const [dayIndex, setDayIndex] = useState(0);   // 0 = today
+const [colorMode, setColorMode] = useState<ColorMode>('change');
 ```
 
-`dayIndex` is the current value; calling `setDayIndex(2)` stores a new value
-and React redraws everything that depends on it. That's the whole trick: you
+`colorMode` is the current value; calling `setColorMode('count')` stores a new
+value and React redraws everything that depends on it. That's the whole trick: you
 never change the page directly, you change state and React updates the page.
 
 **Derived values** are calculated from state with `useMemo`, which only
 recalculates when its inputs change:
 
 ```tsx
-const rows = useMemo(() => buildAreaRows(day, view, levels), [day, view, levels]);
+const cityByHour = useMemo(() => hours.map((h) => cityTotals(h, levels)), [hours, levels]);
 ```
 
 **Effects** (`useEffect`) are for talking to the outside world after React
@@ -428,15 +434,19 @@ fails before anything reaches the browser.
 (for example `20` to watch the refresh happen while testing), then restart
 `npm run dev`.
 
-**Show a new field from the webserver**, for example the chance of rain per day:
+**Show a new field from Spark**, for example `apparent_temperature` in each
+borough's weather:
 
-1. `src/api/types.ts`: add it to the schema, e.g. in `dailyWeather`:
-   `precipitationProbability: z.number().min(0).max(100).optional(),`
-2. `docs/API.md`: add a row to the table, so the webserver team knows.
-3. `src/api/mock.ts`: give the demo data a value for it (in `demoDay`).
-4. Show it, e.g. in `src/components/ForecastDays.tsx`:
-   `{day.weather.precipitationProbability !== undefined && <span>{day.weather.precipitationProbability}% chance of rain</span>}`
-5. Run `npm test` and `npm run typecheck`.
+1. Add it to the Avro schema and the Spark job, and to `docs/API.md`.
+2. `src/api/types.ts`: add it to the `weather` schema:
+   `apparent_temperature: z.number().optional(),` (optional, so older
+   messages without it still work), and `apparentTemperature?: number;` to
+   `HourWeather` further down.
+3. `src/api/adapter.ts`: copy it over in `toWeather`:
+   `apparentTemperature: w.apparent_temperature,`
+4. `src/api/mock.ts`: give the demo data a value for it (in `demoWeather`).
+5. Show it in `src/components/HourWeatherPanel.tsx`, next to "Humidity".
+6. Run `npm test` and `npm run typecheck`.
 
 TypeScript knows the new field as soon as you save `types.ts`, so your editor
 autocompletes it.
@@ -459,9 +469,8 @@ meant for non-commercial use like this project; keep the attribution visible.
 **Use the newest precinct boundaries (with the 116th Precinct).** See
 [section 9](#9-map-data-and-credits).
 
-**Predict per borough only.** No frontend change needed: if the webserver
-sends `"precinct": null` with one row per borough, the "Precincts" button
-greys out and the map shows boroughs. See [docs/API.md](docs/API.md).
+**Make the slider play faster or slower.** `PLAY_STEP_MS` in `src/config.ts`
+(how long each hour is shown, in milliseconds).
 
 ---
 
@@ -531,10 +540,12 @@ Run these in the `frontend` folder.
 | A change in `.env.local` does nothing | Restart `npm run dev`. `VITE_*` values are read only at start. |
 | The areas show, but no streets underneath | The map tiles couldn't load (no internet, or a firewall). The dashboard still works; set `VITE_BASEMAP=none` to hide the tile layer. |
 | The map says "API KEY REQUIRED" | You chose `VITE_BASEMAP=carto` without a valid key. Add `VITE_CARTO_API_KEY`, or go back to `osm`. |
-| Some areas are dark grey ("No prediction") | The webserver sent no row for those precinct numbers. Check the precinct numbers and see section 9. |
+| Some areas are dark grey ("No prediction") | Spark sent no prediction for those precinct numbers in this hour. Check the precinct numbers and see section 9. |
+| "Report (PDF)" shows an error | The message says what the webserver answered. The webserver gets the PDF from the report service, which asks Hive: see [docs/INTEGRATION.md](docs/INTEGRATION.md#step-1-make-the-webserver-serve-the-forecast-and-the-report). |
+| The report area stays grey | The browser can't show PDFs inside the page (some phones). Use **Open in new tab** or **Download PDF**. |
 | Every request shows up twice in the browser's Network tab | Only in development: React's StrictMode runs effects twice to catch bugs. A production build sends each request once. |
 | A red banner about the webserver | It tells you what's wrong (not running, wrong address, wrong field...). See the table in [docs/INTEGRATION.md](docs/INTEGRATION.md#step-4-fix-what-the-red-banner-tells-you). |
-| A yellow "newest predictions were made at..." banner | The webserver answers, but `generatedAt` is more than 15 minutes old: new predictions aren't arriving. Check the Spark streaming job and Kafka. |
+| A yellow "newest predictions were made at..." banner | The webserver answers, but `generated_at` is more than 15 minutes old: new predictions aren't arriving. Check the Spark job and Kafka. |
 | The page is blank | Open the browser's developer tools (F12), tab **Console**, and read the first red error. |
 
 ---
