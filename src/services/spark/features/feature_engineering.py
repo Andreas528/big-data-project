@@ -1,12 +1,12 @@
 from pyspark.ml.feature import (
     StringIndexer,
-    OneHotEncoder,
     VectorAssembler
 )
 
 def create_feature_stages():
 
-    # Convert categorical text into numerical indices
+    # Convert each category into one numerical index. The random forest treats an
+    # indexed column as a category, so it doesn't need one-hot encoding.
     offense_indexer = StringIndexer(
         inputCol="offense_level",
         outputCol="offense_index",
@@ -17,12 +17,6 @@ def create_feature_stages():
         inputCol="precinct",
         outputCol="precinct_index",
         handleInvalid="keep"
-    )
-
-    # Convert indices into one-hot encoded vectors
-    encoder = OneHotEncoder(
-        inputCols=["offense_index", "precinct_index"],
-        outputCols=["offense_vector", "precinct_vector"]
     )
 
     # Combine all features into one vector.
@@ -36,8 +30,8 @@ def create_feature_stages():
             "hour_of_day",
             "day_of_week",
             "month",
-            "offense_vector",
-            "precinct_vector"
+            "offense_index",
+            "precinct_index"
         ],
         outputCol="features",
         handleInvalid="skip"
@@ -46,6 +40,5 @@ def create_feature_stages():
     return [
         offense_indexer,
         precinct_indexer,
-        encoder,
         assembler
     ]

@@ -17,7 +17,7 @@ Build and push the image from the repository root, then start the stream:
 
 ```bash
 docker buildx build --platform linux/amd64 -f src/services/spark/Dockerfile \
-  -t docker.io/ekjaer/crime-spark:1.0.8 --push .
+  -t docker.io/ekjaer/crime-spark:1.0.10 --push .
 kubectl apply -f src/services/spark/weather-stream.yaml
 ```
 

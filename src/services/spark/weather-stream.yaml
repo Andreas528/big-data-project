@@ -21,7 +21,7 @@ spec:
     spec:
       containers:
         - name: weather-stream
-          image: docker.io/ekjaer/crime-spark:1.0.8
+          image: docker.io/ekjaer/crime-spark:1.0.10
           # Only args, not command: the image's own start script has to run first
           args:
             - spark-submit
