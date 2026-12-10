@@ -25,7 +25,8 @@ def create_feature_stages():
         outputCols=["offense_vector", "precinct_vector"]
     )
 
-    # Combine all features into one vector
+    # Combine all features into one vector.
+    # handleInvalid="skip": rows with missing weather are left out instead of crashing.
     assembler = VectorAssembler(
         inputCols=[
             "temperature",
@@ -38,7 +39,8 @@ def create_feature_stages():
             "offense_vector",
             "precinct_vector"
         ],
-        outputCol="features"
+        outputCol="features",
+        handleInvalid="skip"
     )
 
     return [

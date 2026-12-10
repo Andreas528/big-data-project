@@ -1,0 +1,48 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: report
+  labels:
+    app: report
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: report
+  template:
+    metadata:
+      labels:
+        app: report
+    spec:
+      containers:
+        - name: report
+          image: docker.io/mikkelgrove/crime-report:1.0.0
+          ports:
+            - name: http
+              containerPort: 8000
+          env:
+            - name: HIVE_HOST
+              value: hiveserver2
+            - name: HIVE_PORT
+              value: "10000"
+            - name: HIVE_DATABASE
+              value: default
+          resources:
+            requests:
+              cpu: 50m
+              memory: 128Mi
+            limits:
+              cpu: 500m
+              memory: 256Mi
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: report
+spec:
+  selector:
+    app: report
+  ports:
+    - name: http
+      port: 8000
+      targetPort: http

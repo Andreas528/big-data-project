@@ -1,0 +1,56 @@
+# Runs predict.py every 10 minutes: newest weather forecast -> predictions -> Kafka + HDFS.
+# Run it once by hand: kubectl create job predict-now --from=cronjob/predict
+apiVersion: batch/v1
+kind: CronJob
+metadata:
+  name: predict
+spec:
+  schedule: "*/10 * * * *"
+  concurrencyPolicy: Forbid          # never two runs at the same time
+  successfulJobsHistoryLimit: 1
+  failedJobsHistoryLimit: 2
+  jobTemplate:
+    spec:
+      backoffLimit: 0
+      template:
+        spec:
+          restartPolicy: Never
+          containers:
+            - name: predict
+              image: docker.io/mikkelgrove/crime-spark:1.0.4
+              # Only args, not command: the image's own start script has to run first
+              args:
+                - spark-submit
+                - --master
+                - spark://spark-master-svc:7077
+                - --packages
+                - org.apache.spark:spark-sql-kafka-0-10_2.12:3.5.2,org.apache.spark:spark-avro_2.12:3.5.2
+                - --conf
+                - spark.jars.ivy=/tmp/.ivy2
+                - --conf
+                - spark.hadoop.fs.defaultFS=hdfs://namenode:9000
+                - --conf
+                - spark.driver.host=$(POD_IP)
+                - --conf
+                - spark.driver.bindAddress=0.0.0.0
+                - --conf
+                - spark.cores.max=1      # leave the other core free for training
+                - --driver-memory
+                - 1g
+                - --executor-memory
+                - 1g
+                - /app/predict.py
+              env:
+                - name: POD_IP
+                  valueFrom:
+                    fieldRef:
+                      fieldPath: status.podIP
+                - name: OUTPUT_TOPIC
+                  value: processed
+              resources:
+                requests:
+                  cpu: 250m
+                  memory: 1Gi
+                limits:
+                  cpu: "1"
+                  memory: 2Gi

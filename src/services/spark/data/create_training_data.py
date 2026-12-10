@@ -20,13 +20,12 @@ def create_training_data(spark, crimes, weather, hours):
         "precinct", "borough"
     ).distinct()
 
-    offense_levels = spark.createDataFrame(
-        [
-            ("Felony",),
-            ("Misdemeanour",),
-            ("Violation",)
-        ],
-        ["offense_level"]
+    # Take the offense levels from the data, so the spelling always matches
+    offense_levels = (
+        crimes
+        .select("offense_level")
+        .where(F.col("offense_level").isNotNull())
+        .distinct()
     )
 
     complete_grid = (

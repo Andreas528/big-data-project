@@ -11,7 +11,7 @@ spec:
       restartPolicy: Never
       containers:
         - name: train-model
-          image: docker.io/mikkelgrove/crime-spark:1.0.3
+          image: docker.io/mikkelgrove/crime-spark:1.0.4
           args:
             - spark-submit
             - --master

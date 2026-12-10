@@ -1,4 +1,5 @@
 from pyspark.sql import SparkSession
+from pyspark.sql import functions as F
 
 from data.prepare_crime_data import prepare_crime_data
 from data.prepare_weather_data import prepare_weather_data
@@ -15,6 +16,7 @@ def main():
     spark = (
         SparkSession.builder
         .appName("NYC-Crime-Prediction")
+        .config("spark.sql.session.timeZone", "America/New_York")
         .getOrCreate()
     )
 
@@ -32,15 +34,21 @@ def main():
         .option("recursiveFileLookup", "true")
         .load("hdfs:///crime/")
     )
-    # Temporary: show what the data looks like (remove when everything works)
-    crime.printSchema()
-    crime.show(3, truncate=False)
-    crime.select("level_of_offense").distinct().show()
-    weather.printSchema()
-    weather.show(3, truncate=False)
+
     # Prepare datasets
     crime_counts = prepare_crime_data(crime)
     weather_hourly = prepare_weather_data(weather)
+
+    # Save which precinct belongs to which borough (used by predict.py)
+    (
+        crime_counts
+        .select("precinct", "borough")
+        .where(F.col("precinct").isNotNull())
+        .distinct()
+        .write
+        .mode("overwrite")
+        .parquet("hdfs:///data/processed/precincts/")
+    )
 
     # Create training dataset
     hours = create_hours(

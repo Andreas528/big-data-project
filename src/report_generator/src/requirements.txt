@@ -1,0 +1,5 @@
+fastapi
+uvicorn[standard]
+pyhive[hive_pure_sasl]
+tzdata
+fpdf2
