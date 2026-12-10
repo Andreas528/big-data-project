@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Set up a Kafka -> Confluent Avro stream for the `weather` topic.
+"""Set up a Kafka -> Confluent Avro stream for the `live-weather` topic.
 
 This client deliberately does no data processing. It only exposes a decoded
 Structured Streaming DataFrame via ``read_weather_stream()``. The MLlib job will
@@ -14,7 +14,7 @@ Run on the Kubernetes cluster:
 
 Environment variables:
   KAFKA_BOOTSTRAP_SERVERS       default: kafka:9092
-  KAFKA_TOPIC                   default: weather
+  KAFKA_TOPIC                   default: live-weather
   KAFKA_SCHEMA_REGISTRY_URL     default: http://kafka-schema-registry:8081
   KAFKA_STARTING_OFFSETS        default: latest
   WEATHER_AVRO_SCHEMA_FILE      optional local .avsc fallback
@@ -34,7 +34,7 @@ from pyspark.sql.avro.functions import from_avro
 
 
 KAFKA_BOOTSTRAP_SERVERS = os.getenv("KAFKA_BOOTSTRAP_SERVERS", "kafka:9092")
-KAFKA_TOPIC = os.getenv("KAFKA_TOPIC", "weather")
+KAFKA_TOPIC = os.getenv("KAFKA_TOPIC", "live-weather")
 SCHEMA_REGISTRY_URL = os.getenv(
     "KAFKA_SCHEMA_REGISTRY_URL", "http://kafka-schema-registry:8081"
 )
@@ -58,7 +58,7 @@ def load_avro_schema() -> str:
         print(f"[weather] Schema Registry lookup failed: {exc}")
         if not LOCAL_SCHEMA_FILE:
             raise RuntimeError(
-                "Set WEATHER_AVRO_SCHEMA_FILE or register the 'weather-value' "
+                "Set WEATHER_AVRO_SCHEMA_FILE or register the 'live-weather-value' "
                 "subject in Schema Registry."
             ) from exc
 
@@ -67,7 +67,8 @@ def load_avro_schema() -> str:
 
 
 def read_weather_stream(spark: SparkSession) -> DataFrame:
-    """Return a Structured Streaming DataFrame of decoded weather Avro records.
+    """Return a Structured Streaming DataFrame of decoded weather Avro records
+    (one row per weather record; each Kafka message carries an array of them).
 
     The MLlib job should take this DataFrame as its input.
     """
@@ -87,8 +88,10 @@ def read_weather_stream(spark: SparkSession) -> DataFrame:
     # `substring` is binary-safe in Spark 3.x.
     avro_bytes = F.expr("substring(value, 6, length(value) - 5)")
 
+    # Each message holds an array of weather records, so explode it into one
+    # row per record.
     return (
-        raw.select(from_avro(avro_bytes, schema_json).alias("record"))
+        raw.select(F.explode(from_avro(avro_bytes, schema_json)).alias("record"))
         .select("record.*")
     )
 

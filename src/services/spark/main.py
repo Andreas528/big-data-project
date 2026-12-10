@@ -25,7 +25,7 @@ def main():
         spark.read
         .format("avro")
         .option("recursiveFileLookup", "true")
-        .load("hdfs:///weather/")
+        .load("hdfs:///historical-weather/")
     )
 
     crime =(

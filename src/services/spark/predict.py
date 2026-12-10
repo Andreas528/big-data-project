@@ -1,6 +1,6 @@
 """Prediction job: live weather forecast from Kafka -> crime predictions for the next 3 days.
 
-1. Reads the newest forecast from the Kafka topic `weather` (published every 15 minutes).
+1. Reads the newest forecast from the Kafka topic `live-weather` (published every 15 minutes).
 2. Predicts crimes per precinct, hour and offense level with the trained model.
 3. Sums them per day and adds the usual level from the historical baseline.
 4. Writes the result to:
@@ -28,7 +28,7 @@ from streaming.weather_kafka_avro_stream import load_avro_schema
 
 KAFKA = os.getenv("KAFKA_BOOTSTRAP_SERVERS", "kafka:9092")
 SCHEMA_REGISTRY_URL = os.getenv("KAFKA_SCHEMA_REGISTRY_URL", "http://kafka-schema-registry:8081")
-WEATHER_TOPIC = os.getenv("KAFKA_TOPIC", "weather")
+WEATHER_TOPIC = os.getenv("KAFKA_TOPIC", "live-weather")
 OUTPUT_TOPIC = os.getenv("OUTPUT_TOPIC", "processed")
 
 MODEL_PATH = "hdfs:///models/crime_model"
@@ -52,11 +52,13 @@ def read_forecast(spark):
         .option("startingOffsetsByTimestampStrategy", "latest")
         .load()
     )
+    # Each message holds an array of weather records (one per borough and hour),
+    # so decode the array and explode it into one row per record.
     records = raw.select(
         F.col("timestamp").alias("received_at"),
         # Confluent wire format: skip the magic byte and 4-byte schema id
-        from_avro(F.expr("substring(value, 6, length(value) - 5)"), load_avro_schema()).alias("w"),
-    ).select("received_at", "w.*")
+        from_avro(F.expr("substring(value, 6, length(value) - 5)"), load_avro_schema()).alias("batch"),
+    ).select("received_at", F.explode("batch").alias("w")).select("received_at", "w.*")
 
     newest_first = Window.partitionBy("borough", "timestamp").orderBy(F.col("received_at").desc())
     return (

@@ -1,7 +1,8 @@
 #!/usr/bin/env bash
 #
-# Create or update the HDFS sink connector that writes Avro records into
-# date-based HDFS folders.
+# Create or update the HDFS sink connectors that write Avro records into HDFS:
+#   hdfs-sink-date-paths.json  crime, historical-weather -> /<topic>/YYYY
+#   hdfs-sink-processed.json   processed      -> /processed/YYYY/MM/dd
 #
 # Usage:
 #   ./deploy.sh
@@ -9,7 +10,7 @@
 # Optional overrides:
 #   NAMESPACE=bd-gr-03 ./deploy.sh
 #   CONNECT_DEPLOYMENT=kafka-connect ./deploy.sh
-#   CONNECTOR_NAME=hdfs-sink-date-paths ./deploy.sh
+#   CONFIG_FILES="path/a.json path/b.json" ./deploy.sh
 #   LOCAL_PORT=8083 ./deploy.sh
 
 set -euo pipefail
@@ -20,8 +21,7 @@ NAMESPACE="${NAMESPACE:-$(kubectl config view --minify -o jsonpath='{..namespace
 NAMESPACE="${NAMESPACE:-default}"
 CONNECT_DEPLOYMENT="${CONNECT_DEPLOYMENT:-kafka-connect}"
 CONNECT_SERVICE="${CONNECT_SERVICE:-kafka-connect}"
-CONNECTOR_NAME="${CONNECTOR_NAME:-hdfs-sink-date-paths}"
-CONFIG_FILE="${CONFIG_FILE:-${SCRIPT_DIR}/hdfs-sink-date-paths.json}"
+CONFIG_FILES="${CONFIG_FILES:-${SCRIPT_DIR}/hdfs-sink-date-paths.json ${SCRIPT_DIR}/hdfs-sink-processed.json}"
 LOCAL_PORT="${LOCAL_PORT:-8083}"
 REST_TIMEOUT="${REST_TIMEOUT:-120}"
 
@@ -36,15 +36,16 @@ require kubectl
 require curl
 require python3
 
-[ -f "$CONFIG_FILE" ] || {
-  echo "Connector config not found: $CONFIG_FILE" >&2
-  exit 1
-}
+for CONFIG_FILE in $CONFIG_FILES; do
+  [ -f "$CONFIG_FILE" ] || {
+    echo "Connector config not found: $CONFIG_FILE" >&2
+    exit 1
+  }
+done
 
 echo "Namespace:       $NAMESPACE"
 echo "Connect deploy:  $CONNECT_DEPLOYMENT"
-echo "Connector name:  $CONNECTOR_NAME"
-echo "Connector file:  $CONFIG_FILE"
+echo "Connector files: $CONFIG_FILES"
 
 echo
 echo "==> Waiting for Kafka Connect REST API"
@@ -100,31 +101,41 @@ if ! wait_for_connect; then
   exit 1
 fi
 
-python3 -c '
+deploy_connector() {
+  local config_file="$1"
+  local connector_name
+  connector_name="$(python3 -c 'import json,sys; print(json.load(open(sys.argv[1]))["name"])' "$config_file")"
+
+  python3 -c '
 import json, sys
 with open(sys.argv[1]) as f:
     print(json.dumps(json.load(f)["config"]))
-' "$CONFIG_FILE" > "$TMP_CONFIG"
+' "$config_file" > "$TMP_CONFIG"
 
-echo
-if curl -fsS -o /dev/null "$CONNECT_URL/connectors/$CONNECTOR_NAME" 2>/dev/null; then
-  echo "==> Connector already exists; updating config"
-  curl -fsS -X PUT \
-    "$CONNECT_URL/connectors/$CONNECTOR_NAME/config" \
-    -H 'Content-Type: application/json' \
-    -d @"$TMP_CONFIG" >/dev/null
-else
-  echo "==> Creating connector"
-  curl -fsS -X POST \
-    "$CONNECT_URL/connectors" \
-    -H 'Content-Type: application/json' \
-    -d @"$CONFIG_FILE" >/dev/null
-fi
+  echo
+  if curl -fsS -o /dev/null "$CONNECT_URL/connectors/$connector_name" 2>/dev/null; then
+    echo "==> $connector_name already exists; updating config"
+    curl -fsS -X PUT \
+      "$CONNECT_URL/connectors/$connector_name/config" \
+      -H 'Content-Type: application/json' \
+      -d @"$TMP_CONFIG" >/dev/null
+  else
+    echo "==> Creating $connector_name"
+    curl -fsS -X POST \
+      "$CONNECT_URL/connectors" \
+      -H 'Content-Type: application/json' \
+      -d @"$config_file" >/dev/null
+  fi
 
-echo
-echo "==> Connector status"
-curl -fsS "$CONNECT_URL/connectors/$CONNECTOR_NAME/status" | python3 -m json.tool
+  echo
+  echo "==> $connector_name status"
+  curl -fsS "$CONNECT_URL/connectors/$connector_name/status" | python3 -m json.tool
+}
+
+for CONFIG_FILE in $CONFIG_FILES; do
+  deploy_connector "$CONFIG_FILE"
+done
 
 echo
 echo "Done. Check HDFS with:"
-echo "  hdfs dfs -fs hdfs://namenode:9000 -ls -R /weather"
+echo "  hdfs dfs -fs hdfs://namenode:9000 -ls -R /historical-weather"

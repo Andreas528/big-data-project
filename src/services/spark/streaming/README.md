@@ -1,8 +1,8 @@
-# Spark streaming: weather topic setup
+# Spark streaming: live-weather topic setup
 
 `weather_kafka_avro_stream.py` only sets up the connection:
 
-- subscribes to the `weather` Kafka topic with Structured Streaming,
+- subscribes to the `live-weather` Kafka topic with Structured Streaming,
 - decodes Confluent Avro values using the schema from Schema Registry,
 - exposes the decoded records as a DataFrame via `read_weather_stream(spark)`.
 
@@ -58,12 +58,12 @@ spark-submit \
 | Variable | Default | Description |
 |---|---|---|
 | `KAFKA_BOOTSTRAP_SERVERS` | `kafka:9092` | Kafka brokers (in-cluster default) |
-| `KAFKA_TOPIC` | `weather` | Topic to subscribe to |
+| `KAFKA_TOPIC` | `live-weather` | Topic to subscribe to |
 | `KAFKA_SCHEMA_REGISTRY_URL` | `http://kafka-schema-registry:8081` | Schema Registry (in-cluster default) |
 | `KAFKA_STARTING_OFFSETS` | `latest` | `earliest` reads existing messages on a fresh run |
 | `WEATHER_AVRO_SCHEMA_FILE` | unset | Local `.avsc` fallback if no subject exists |
 
-If the `weather-value` subject is not registered yet, use the schema file from
+If the `live-weather-value` subject is not registered yet, use the schema file from
 the repo:
 
 ```bash
@@ -80,6 +80,6 @@ spark-submit \
   client strips the first 5 bytes with a binary-safe `substring`, then decodes
   with `from_avro`.
 - The topic currently has no messages, so the console will stay empty until a
-  weather producer starts writing to `weather`.
+  weather producer starts writing to `live-weather`.
 - No checkpoint is configured yet. Add one when the MLlib job needs state or
   restart-safe processing.

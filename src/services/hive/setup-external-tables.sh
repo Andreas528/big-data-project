@@ -59,13 +59,20 @@ schema_url() {
 }
 
 add_partitions() {
-  local table="$1" hdfs_root="$2"   # hdfs_root like /crime
+  # levels=1: /root/YYYY (partitioned by year; older nested month/day files are
+  #           still read because the table location is recursive)
+  # levels=3: /root/YYYY/MM/dd (partitioned by year, month, day)
+  local table="$1" hdfs_root="$2" levels="${3:-3}"   # hdfs_root like /crime
   echo "Discovering partitions for ${table} under ${hdfs_root} ..."
+  local pattern="^${hdfs_root}/[0-9]{4}$"
+  if [ "$levels" = "3" ]; then
+    pattern="^${hdfs_root}/[0-9]{4}/[0-9]{2}/[0-9]{2}$"
+  fi
   local parts
   parts="$(
     kubectl -n "$NAMESPACE" exec "$NN_POD" -- hdfs dfs -ls -R "$hdfs_root" 2>/dev/null \
       | awk '/^d/ {print $NF}' \
-      | grep -E "^${hdfs_root}/[0-9]{4}/[0-9]{2}/[0-9]{2}$" || true
+      | grep -E "$pattern" || true
   )"
 
   if [ -z "$parts" ]; then
@@ -76,11 +83,15 @@ add_partitions() {
   local sql="USE ${DB_NAME};"
   while IFS= read -r p; do
     [ -n "$p" ] || continue
-    local year month day
-    year="$(basename "$(dirname "$(dirname "$p")")")"
-    month="$(basename "$(dirname "$p")")"
-    day="$(basename "$p")"
-    sql+=" ALTER TABLE ${table} ADD IF NOT EXISTS PARTITION (year='${year}',month='${month}',day='${day}') LOCATION '${HDFS_URI}${p}';"
+    if [ "$levels" = "3" ]; then
+      local year month day
+      year="$(basename "$(dirname "$(dirname "$p")")")"
+      month="$(basename "$(dirname "$p")")"
+      day="$(basename "$p")"
+      sql+=" ALTER TABLE ${table} ADD IF NOT EXISTS PARTITION (year='${year}',month='${month}',day='${day}') LOCATION '${HDFS_URI}${p}';"
+    else
+      sql+=" ALTER TABLE ${table} ADD IF NOT EXISTS PARTITION (year='$(basename "$p")') LOCATION '${HDFS_URI}${p}';"
+    fi
   done <<< "$parts"
 
   beeline_exec "$sql"
@@ -90,8 +101,8 @@ add_partitions() {
 echo
 echo "==> Checking required schemas in Schema Registry"
 subject_exists "crime-value"   || { echo "Missing subject crime-value in Schema Registry" >&2; exit 1; }
-subject_exists "weather-value" || { echo "Missing subject weather-value in Schema Registry" >&2; exit 1; }
-echo "Found crime-value and weather-value."
+subject_exists "historical-weather-value" || { echo "Missing subject historical-weather-value in Schema Registry" >&2; exit 1; }
+echo "Found crime-value and historical-weather-value."
 
 HAS_PROCESSED=0
 if subject_exists "processed-value"; then
@@ -104,7 +115,7 @@ fi
 echo
 echo "==> Creating database/tables in Hive (schemas read from Schema Registry URL)"
 CRIME_SCHEMA_URL="$(schema_url crime-value)"
-WEATHER_SCHEMA_URL="$(schema_url weather-value)"
+WEATHER_SCHEMA_URL="$(schema_url historical-weather-value)"
 
 beeline_exec "
 CREATE DATABASE IF NOT EXISTS ${DB_NAME}
@@ -125,15 +136,15 @@ CREATE EXTERNAL TABLE crime (
   precinct int,
   borough string
 )
-PARTITIONED BY (\`year\` string, \`month\` string, \`day\` string)
+PARTITIONED BY (\`year\` string)
 STORED AS AVRO
 LOCATION '${HDFS_URI}/crime'
 TBLPROPERTIES (
   'avro.schema.url'='${CRIME_SCHEMA_URL}'
 );
 
-DROP TABLE IF EXISTS weather;
-CREATE EXTERNAL TABLE weather (
+DROP TABLE IF EXISTS historical_weather;
+CREATE EXTERNAL TABLE historical_weather (
   latitude float,
   longitude float,
   borough string,
@@ -149,9 +160,9 @@ CREATE EXTERNAL TABLE weather (
   wind_speed float,
   visibility int
 )
-PARTITIONED BY (\`year\` string, \`month\` string, \`day\` string)
+PARTITIONED BY (\`year\` string)
 STORED AS AVRO
-LOCATION '${HDFS_URI}/weather'
+LOCATION '${HDFS_URI}/historical-weather'
 TBLPROPERTIES (
   'avro.schema.url'='${WEATHER_SCHEMA_URL}'
 );
@@ -178,8 +189,8 @@ fi
 
 echo
 echo "==> Adding partitions discovered in HDFS"
-add_partitions "crime" "/crime"
-add_partitions "weather" "/weather"
+add_partitions "crime" "/crime" 1
+add_partitions "historical_weather" "/historical-weather" 1
 
 echo
 echo "==> Done"
