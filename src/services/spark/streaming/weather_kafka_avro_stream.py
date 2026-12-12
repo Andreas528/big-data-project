@@ -131,7 +131,7 @@ def predict(spark: SparkSession, weather: DataFrame) -> DataFrame:
     # Loaded for every message, so a newly trained model is used without a restart
     model = PipelineModel.load(MODEL_PATH)
     offense_levels = model.stages[0].labelsArray[0]
-    precincts = spark.read.parquet(PRECINCTS_PATH).dropDuplicates(["precinct"])
+    precincts = spark.read.format("avro").load(PRECINCTS_PATH).dropDuplicates(["precinct"])
 
     # The same columns as in training
     grid = (
@@ -145,7 +145,7 @@ def predict(spark: SparkSession, weather: DataFrame) -> DataFrame:
     predictions = model.transform(grid).withColumn("date", F.to_date("hour"))
 
     # The usual number of crimes in the same hour of the day
-    baseline = spark.read.parquet(BASELINE_PATH).select(
+    baseline = spark.read.format("avro").load(BASELINE_PATH).select(
         "precinct", "offense_level", "weekday", "season", "hour_of_day",
         F.col("historical_average").alias("usual"),
     )

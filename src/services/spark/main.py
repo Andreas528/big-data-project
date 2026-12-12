@@ -49,7 +49,8 @@ def main():
         precinct_boroughs(crime_counts)
         .write
         .mode("overwrite")
-        .parquet("hdfs:///data/processed/precincts/")
+        .format("avro")
+        .save("hdfs:///data/processed/precincts/")
     )
 
     # Create training dataset

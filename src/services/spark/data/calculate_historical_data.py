@@ -104,14 +104,15 @@ def save_historical_baseline(
     output_path: str
 ) -> None:
     """
-    Save the historical baseline as Parquet in HDFS.
+    Save the historical baseline as Avro in HDFS.
     """
 
     (
         historical_baseline
         .write
         .mode("overwrite")
-        .parquet(output_path)
+        .format("avro")
+        .save(output_path)
     )
 
 
@@ -149,7 +150,7 @@ def generate_hourly_baseline(
     output_path: str
 ) -> None:
     """
-    Save the usual number of crimes per hour as Parquet in HDFS.
+    Save the usual number of crimes per hour as Avro in HDFS.
 
     Like the daily baseline, but also split by hour of day (New York time),
     because far more crimes happen in the evening than in the early morning.

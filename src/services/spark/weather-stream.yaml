@@ -1,6 +1,9 @@
 # Runs the prediction stream all the time: `live-weather` -> trained model -> `processed`.
 # Kubernetes restarts it if it crashes.
 # Don't run it together with predict-cronjob.yaml: that one sends another format to `processed`.
+# If `processed-value` in Schema Registry still holds that older format, the stream's messages
+# are refused (the new format is not backward compatible). Before the first run, delete the
+# subject or set its compatibility to NONE.
 apiVersion: apps/v1
 kind: Deployment
 metadata:
@@ -21,7 +24,7 @@ spec:
     spec:
       containers:
         - name: weather-stream
-          image: docker.io/ekjaer/crime-spark:1.0.10
+          image: docker.io/ekjaer/crime-spark:1.0.11
           # Only args, not command: the image's own start script has to run first
           args:
             - spark-submit
