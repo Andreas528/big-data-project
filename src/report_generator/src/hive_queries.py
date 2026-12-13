@@ -7,7 +7,66 @@ HIVE_PORT = int(os.getenv("HIVE_PORT", "10000"))
 HIVE_USER = os.getenv("HIVE_USER", "hive")
 HIVE_DATABASE = os.getenv("HIVE_DATABASE", "default")
 
-CITY_SQL = """
+# Kafka Connect writes the files in date folders (/processed/2026/12/10/...), so read subfolders too
+HIVE_SETTINGS = {
+    "mapreduce.input.fileinputformat.input.dir.recursive": "true",
+    "hive.mapred.supports.subdirectories": "true",
+}
+
+# The newest crime_prediction record (the table keeps every record Spark has written).
+NEWEST = """
+newest AS (
+    SELECT c.days
+    FROM crime_prediction c
+    JOIN (SELECT MAX(generated_at) AS g FROM crime_prediction) m ON c.generated_at = m.g
+)"""
+
+# One row per day, borough and precinct: the 24 hours and the offense levels added up.
+PREDICTIONS = """
+p AS (
+    SELECT CAST(dy.`date` AS STRING) AS forecast_date,
+           regexp_replace(bo.borough, '_', ' ') AS borough,
+           pr.precinct AS precinct,
+           SUM(ol.predicted) AS predicted,
+           SUM(ol.usual) AS usual
+    FROM newest
+    LATERAL VIEW explode(newest.days) d AS dy
+    LATERAL VIEW explode(dy.hours) h AS hr
+    LATERAL VIEW explode(hr.boroughs) b AS bo
+    LATERAL VIEW explode(bo.precincts) pp AS pr
+    LATERAL VIEW explode(pr.offense_levels) o AS ol
+    WHERE bo.borough <> 'UNKNOWN'
+    GROUP BY CAST(dy.`date` AS STRING), regexp_replace(bo.borough, '_', ' '), pr.precinct
+)"""
+
+# One row per day: lowest/highest temperature, rain per borough averaged over the city.
+# weather_code 71 = "Snow" in report.py; NULL makes report.py pick "Rain" or "Dry".
+WEATHER = """
+wb AS (
+    SELECT CAST(dy.`date` AS STRING) AS forecast_date,
+           bo.borough AS borough,
+           MIN(bo.weather.temperature) AS temp_min,
+           MAX(bo.weather.temperature) AS temp_max,
+           SUM(bo.weather.precipitation) AS precipitation,
+           SUM(bo.weather.snowfall) AS snowfall
+    FROM newest
+    LATERAL VIEW explode(newest.days) d AS dy
+    LATERAL VIEW explode(dy.hours) h AS hr
+    LATERAL VIEW explode(hr.boroughs) b AS bo
+    WHERE bo.borough <> 'UNKNOWN'
+    GROUP BY CAST(dy.`date` AS STRING), bo.borough
+),
+w AS (
+    SELECT forecast_date,
+           MIN(temp_min) AS temp_min,
+           MAX(temp_max) AS temp_max,
+           AVG(precipitation) AS precipitation,
+           CASE WHEN MAX(snowfall) > 0 THEN 71 END AS weather_code
+    FROM wb
+    GROUP BY forecast_date
+)"""
+
+CITY_SQL = "WITH" + NEWEST + "," + PREDICTIONS + "," + WEATHER + """
 SELECT p.forecast_date AS forecast_date,
        SUM(p.predicted) AS predicted,
        SUM(p.usual) AS usual,
@@ -15,25 +74,24 @@ SELECT p.forecast_date AS forecast_date,
        MAX(w.temp_min) AS temp_min,
        MAX(w.temp_max) AS temp_max,
        MAX(w.precipitation) AS precipitation
-FROM predictions p
-JOIN weather_forecast w ON p.forecast_date = w.forecast_date
+FROM p
+JOIN w ON p.forecast_date = w.forecast_date
 WHERE p.forecast_date BETWEEN %(start)s AND %(end)s
 GROUP BY p.forecast_date
 ORDER BY forecast_date
 """
 
-BOROUGH_SQL = """
+BOROUGH_SQL = "WITH" + NEWEST + "," + PREDICTIONS + """
 SELECT forecast_date, borough, SUM(predicted) AS predicted, SUM(usual) AS usual
-FROM predictions
+FROM p
 WHERE forecast_date BETWEEN %(start)s AND %(end)s
 GROUP BY forecast_date, borough
 """
 
-
-TOP_SQL = """
+TOP_SQL = "WITH" + NEWEST + "," + PREDICTIONS + """
 SELECT forecast_date, borough, precinct, predicted, usual,
        predicted / usual - 1 AS pct_change
-FROM predictions
+FROM p
 WHERE forecast_date BETWEEN %(start)s AND %(end)s AND usual >= 5
 ORDER BY pct_change DESC
 LIMIT 5
@@ -48,7 +106,8 @@ def fetch(cursor, sql, params):
 
 def load_rows(start, end):
     params = {"start": start.isoformat(), "end": end.isoformat()}
-    conn = hive.connect(host=HIVE_HOST, port=HIVE_PORT, username=HIVE_USER, database=HIVE_DATABASE)
+    conn = hive.connect(host=HIVE_HOST, port=HIVE_PORT, username=HIVE_USER,
+                        database=HIVE_DATABASE, configuration=HIVE_SETTINGS)
     try:
         cursor = conn.cursor()
         city_rows = fetch(cursor, CITY_SQL, params)
