@@ -16,6 +16,7 @@ def train_model(train_data):
         predictionCol="predicted_crimes",
         numTrees=100,
         maxDepth=10,
+        maxBins=128,  # must be at least the number of precincts
         seed=42
     )
 

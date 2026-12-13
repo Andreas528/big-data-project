@@ -126,7 +126,7 @@ def predict_days(spark, forecast):
     # One row per precinct x forecast hour x offense level, with the same columns as in training
     levels = PipelineModel.load(MODEL_PATH).stages[0].labelsArray[0]
     precincts = (
-        spark.read.parquet(PRECINCTS_PATH)
+        spark.read.format("avro").load(PRECINCTS_PATH)
         .where(F.col("borough").isin(BOROUGHS))
         .dropDuplicates(["precinct"])
     )
@@ -141,7 +141,7 @@ def predict_days(spark, forecast):
 
     predictions = predict_crimes(grid)
 
-    baseline = spark.read.parquet(BASELINE_PATH).select(
+    baseline = spark.read.format("avro").load(BASELINE_PATH).select(
         "precinct", "offense_level", "weekday", "season", F.col("historical_average").alias("usual")
     )
     daily = (

@@ -63,7 +63,7 @@ PREDICTION_SCHEMA_PATH = os.getenv(
 
 MODEL_PATH = "hdfs:///models/crime_model"
 PRECINCTS_PATH = "hdfs:///data/processed/precincts/"
-BASELINE_PATH = "hdfs:///data/processed/historical_baseline/"
+BASELINE_PATH = "hdfs:///data/processed/hourly_baseline/"
 
 # The weather fields in crime_prediction.json
 WEATHER_FIELDS = [
@@ -131,7 +131,7 @@ def predict(spark: SparkSession, weather: DataFrame) -> DataFrame:
     # Loaded for every message, so a newly trained model is used without a restart
     model = PipelineModel.load(MODEL_PATH)
     offense_levels = model.stages[0].labelsArray[0]
-    precincts = spark.read.parquet(PRECINCTS_PATH).dropDuplicates(["precinct"])
+    precincts = spark.read.format("avro").load(PRECINCTS_PATH).dropDuplicates(["precinct"])
 
     # The same columns as in training
     grid = (
@@ -144,14 +144,14 @@ def predict(spark: SparkSession, weather: DataFrame) -> DataFrame:
     )
     predictions = model.transform(grid).withColumn("date", F.to_date("hour"))
 
-    # The baseline is crimes per day, so an hour's share is 1/24
-    baseline = spark.read.parquet(BASELINE_PATH).select(
-        "precinct", "offense_level", "weekday", "season",
-        (F.col("historical_average") / 24).alias("usual"),
+    # The usual number of crimes in the same hour of the day
+    baseline = spark.read.format("avro").load(BASELINE_PATH).select(
+        "precinct", "offense_level", "weekday", "season", "hour_of_day",
+        F.col("historical_average").alias("usual"),
     )
     return (
         add_calendar_features(predictions, "date")
-        .join(baseline, ["precinct", "offense_level", "weekday", "season"], "left")
+        .join(baseline, ["precinct", "offense_level", "weekday", "season", "hour_of_day"], "left")
         .select(
             F.col("hour").cast("long").alias("epoch"), "borough", "precinct", "offense_level",
             F.col("predicted_crimes").alias("predicted"),

@@ -22,7 +22,7 @@ spec:
 
       containers:
         - name: live-weather-ingestor
-          image: majep/live-weather-ingestor:latest
+          image: ekjaer/live-weather-ingestor:1.0.0
           imagePullPolicy: Always
 
           env:
@@ -71,7 +71,7 @@ spec:
 
           containers:
             - name: live-weather-ingestor
-              image: majep/live-weather-ingestor:latest
+              image: ekjaer/live-weather-ingestor:1.0.0
               imagePullPolicy: Always
 
               env:

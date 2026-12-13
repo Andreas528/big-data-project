@@ -59,7 +59,7 @@ url = "https://api.open-meteo.com/v1/forecast"
 params = {
     "latitude": [40.7834, 40.6501, 40.5623, 40.6815, 40.8499],
     "longitude": [-73.9663, -73.9496, -74.1399, -73.8365, -73.8664],
-    "hourly": ["temperature_2m", "relative_humidity_2m", "precipitation_probability", "rain", "snowfall",
+    "hourly": ["temperature_2m", "relative_humidity_2m", "precipitation", "rain", "snowfall",
                "wind_speed_10m", "wind_gusts_10m", "visibility"],
     "timezone": "auto",
     "forecast_days": 3,
@@ -103,7 +103,7 @@ def ingest_weather() -> DataFrame | Series:
         hourly = response.Hourly()
         hourly_temperature_2m = hourly.Variables(0).ValuesAsNumpy()
         hourly_relative_humidity_2m = hourly.Variables(1).ValuesAsNumpy()
-        hourly_precipitation_probability = hourly.Variables(2).ValuesAsNumpy()
+        hourly_precipitation = hourly.Variables(2).ValuesAsNumpy()
         hourly_rain = hourly.Variables(3).ValuesAsNumpy()
         hourly_snowfall = hourly.Variables(4).ValuesAsNumpy()
         hourly_wind_speed_10m = hourly.Variables(5).ValuesAsNumpy()
@@ -125,7 +125,7 @@ def ingest_weather() -> DataFrame | Series:
             ).tz_convert(timezone),
                     "temperature": hourly_temperature_2m,
                     "humidity": hourly_relative_humidity_2m,
-                    "precipitation": hourly_precipitation_probability,
+                    "precipitation": hourly_precipitation,
                     "rain": hourly_rain,
                     "snowfall": hourly_snowfall,
                     "wind_speed": hourly_wind_speed_10m,
