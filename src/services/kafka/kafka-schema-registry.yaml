@@ -11,7 +11,9 @@ kind: Deployment
 metadata:
   name: kafka-schema-registry
 spec:
-  replicas: 1
+  # Two instances: they elect a leader through Kafka. The other forwards writes
+  # to the leader and answers reads itself, and takes over if the leader stops.
+  replicas: 2
   selector:
     matchLabels:
       app: kafka-schema-registry
@@ -24,7 +26,32 @@ spec:
         - name: kafka-schema-registry
           image: confluentinc/cp-schema-registry:7.3.1
           ports:
-            - containerPort: 8081
+            - name: web
+              containerPort: 8081
+          # Startup: allow up to 3 minutes to connect to Kafka and read the _schemas topic.
+          startupProbe:
+            httpGet:
+              path: /
+              port: web
+            periodSeconds: 10
+            failureThreshold: 18
+          # Liveness: restart if the REST API stops answering. Doesn't check Kafka,
+          # so a Kafka outage doesn't restart every instance.
+          livenessProbe:
+            httpGet:
+              path: /
+              port: web
+            periodSeconds: 20
+            timeoutSeconds: 5
+            failureThreshold: 3
+          # Readiness: only send requests to an instance that can read the schemas.
+          readinessProbe:
+            httpGet:
+              path: /subjects
+              port: web
+            periodSeconds: 10
+            timeoutSeconds: 5
+            failureThreshold: 3
           envFrom:
             - configMapRef:
                 name: kafka-schema-registry-config

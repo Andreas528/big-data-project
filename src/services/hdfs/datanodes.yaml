@@ -19,7 +19,34 @@ spec:
         - name: datanode
           image: bde2020/hadoop-datanode:2.0.0-hadoop3.2.1-java8
           ports:
-            - containerPort: 9864
+            - name: web
+              containerPort: 9864
+            - name: data
+              containerPort: 9866
+          # Startup: the image waits for the namenode (SERVICE_PRECONDITION)
+          # before starting, so allow up to 10 minutes.
+          startupProbe:
+            httpGet:
+              path: /
+              port: web
+            periodSeconds: 10
+            failureThreshold: 60
+          # Liveness: restart the datanode if its web server stops answering.
+          # The namenode notices a dead datanode by its missing heartbeats and
+          # serves the blocks from the other replicas meanwhile.
+          livenessProbe:
+            httpGet:
+              path: /
+              port: web
+            periodSeconds: 20
+            timeoutSeconds: 5
+            failureThreshold: 3
+          # Readiness: ready when the block transfer port accepts connections.
+          readinessProbe:
+            tcpSocket:
+              port: data
+            periodSeconds: 10
+            failureThreshold: 3
           env:
             - name: SERVICE_PRECONDITION
               value: "namenode:9870"

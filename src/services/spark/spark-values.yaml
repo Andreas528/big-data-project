@@ -1,7 +1,17 @@
 image:
   repository: bitnamilegacy/spark
   tag: 3.5.2-debian-12-r1
+# Both masters (this chart's spark-master-0 and spark-master-standby-0 from
+# spark-master-standby.yaml) as one URL. Workers and applications try each until
+# they reach the one that is active. Jobs submit to the same list (--master).
+# Apply with: helm upgrade --values spark-values.yaml spark oci://registry-1.docker.io/bitnamicharts/spark --version 9.2.10
 master:
+  # Recovery through ZooKeeper (zookeeper.yaml): the masters elect a leader and
+  # keep the registered workers and applications in /spark, so the standby can
+  # take over the running applications when the active master dies.
+  extraEnvVars:
+    - name: SPARK_MASTER_OPTS
+      value: "-Dspark.deploy.recoveryMode=ZOOKEEPER -Dspark.deploy.zookeeper.url=zookeeper:2181 -Dspark.deploy.zookeeper.dir=/spark"
   resources:
     limits:
       cpu: 1
@@ -11,10 +21,17 @@ master:
       memory: 1Gi
 worker:
   replicaCount: 2
+  # Replaces the chart's SPARK_MASTER_URL (spark://spark-master-svc:7077, which
+  # only knows spark-master-0) before starting the worker the image's usual way.
+  # A second SPARK_MASTER_URL entry in extraEnvVars can't be used: Helm refuses
+  # to patch a container with two env entries of the same name.
+  command: ["/bin/bash", "-c"]
+  args:
+    - export SPARK_MASTER_URL=spark://spark-master-0.spark-headless:7077,spark-master-standby-0.spark-master-standby:7077 && exec /opt/bitnami/scripts/spark/entrypoint.sh /opt/bitnami/scripts/spark/run.sh
   resources:
     limits:
-      cpu: 1
-      memory: 2Gi
+      cpu: 2
+      memory: 4Gi
     requests:
-      cpu: 1
-      memory: 1Gi
+      cpu: 2
+      memory: 2Gi

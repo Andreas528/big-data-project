@@ -1,51 +1,139 @@
-apiVersion: apps/v1
-kind: StatefulSet
+# HDFS namenodes with high availability: namenode-0 and namenode-1.
+#
+# One namenode is active, the other a hot standby that follows the edit log on
+# the JournalNodes (journalnodes.yaml). Each pod runs three containers:
+#   namenode    the namenode itself
+#   zkfc        the ZKFailoverController: checks the local namenode's health and
+#               competes for a lock in ZooKeeper (zookeeper.yaml). The holder is
+#               made active; if it dies, the other zkfc takes the lock and
+#               promotes its namenode (automatic failover).
+#   ha-labeler  labels the pod hdfs-ha-state=active or standby
+#
+# The "namenode" Service only selects the pod labelled active, so clients that
+# use hdfs://namenode:9000 (Spark, Hive, Kafka Connect) reach the active
+# namenode before and after a failover without any HA client config.
+#
+# Converting the old single namenode: see ha-migrate.sh. Apply the order
+# zookeeper.yaml, journalnodes.yaml, configmap.yaml, this file.
+apiVersion: v1
+kind: ServiceAccount
 metadata:
-  name: namenode
+  name: ha-labeler
+---
+# The labeler may read and label pods in this namespace, nothing else
+apiVersion: rbac.authorization.k8s.io/v1
+kind: Role
+metadata:
+  name: ha-labeler
+rules:
+  - apiGroups: [""]
+    resources: ["pods"]
+    verbs: ["get", "patch"]
+---
+apiVersion: rbac.authorization.k8s.io/v1
+kind: RoleBinding
+metadata:
+  name: ha-labeler
+subjects:
+  - kind: ServiceAccount
+    name: ha-labeler
+roleRef:
+  apiGroup: rbac.authorization.k8s.io
+  kind: Role
+  name: ha-labeler
+---
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: hdfs-ha-scripts
+data:
+  namenode.sh: |
+    #!/bin/bash
+    # Starts the namenode. A namenode with an empty name directory copies the
+    # namespace from the other namenode; only on a brand-new cluster (nothing
+    # to copy, nothing in the JournalNodes) is namenode-0 formatted.
+    set -e
+    namedir=/hadoop/dfs/name
+    if [ -z "$(ls -A "$namedir" 2>/dev/null)" ]; then
+      echo "Empty name directory: copying the namespace from the other namenode"
+      if hdfs namenode -bootstrapStandby -nonInteractive; then
+        echo "Copied the namespace"
+      elif [ "${HOSTNAME##*-}" = "0" ]; then
+        # -nonInteractive refuses to format if the JournalNodes already hold data
+        echo "Nothing to copy: formatting a new filesystem"
+        hdfs namenode -format -nonInteractive
+      else
+        echo "Could not copy the namespace yet; the container restarts and tries again"
+        sleep 10
+        exit 1
+      fi
+    fi
+    exec hdfs namenode
+  zkfc.sh: |
+    #!/bin/bash
+    # Creates the failover znode in ZooKeeper the first time (an error just
+    # means it exists already), then runs the failover controller.
+    hdfs zkfc -formatZK -nonInteractive || true
+    exec hdfs zkfc
+  label-active.sh: |
+    #!/bin/sh
+    # Labels this pod $LABEL_KEY=active while $CHECK_URL answers 200, otherwise
+    # $LABEL_KEY=standby. A Service that selects $LABEL_KEY=active then follows
+    # failovers. The label is set again every minute in case it was changed.
+    # Stop at once when the pod is deleted (sh as PID 1 ignores SIGTERM otherwise)
+    trap 'exit 0' TERM INT
+    sa=/var/run/secrets/kubernetes.io/serviceaccount
+    api="https://kubernetes.default.svc/api/v1/namespaces/$POD_NAMESPACE/pods/$POD_NAME"
+    last=""
+    n=0
+    while true; do
+      if [ "$(curl -s -o /dev/null -w '%{http_code}' --max-time 3 "$CHECK_URL")" = "200" ]; then
+        state=active
+      else
+        state=standby
+      fi
+      n=$((n + 1))
+      if [ "$state" != "$last" ] || [ "$n" -ge 30 ]; then
+        if curl -sf -o /dev/null --max-time 5 --cacert "$sa/ca.crt" \
+            -H "Authorization: Bearer $(cat "$sa/token")" \
+            -H "Content-Type: application/merge-patch+json" -X PATCH \
+            -d "{\"metadata\":{\"labels\":{\"$LABEL_KEY\":\"$state\"}}}" "$api"; then
+          [ "$state" != "$last" ] && echo "$(date -u +%Y-%m-%dT%H:%M:%SZ) $LABEL_KEY=$state"
+          last=$state
+          n=0
+        fi
+      fi
+      sleep 2
+    done
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: namenode-hl
+  labels:
+    app: namenode
 spec:
-  persistentVolumeClaimRetentionPolicy:
-    whenDeleted: Delete
-  serviceName: "namenode"
-  replicas: 1
+  # Headless: gives each namenode a stable name (namenode-0.namenode-hl, ...),
+  # also while it is not ready, so the namenodes and datanodes can find it
+  clusterIP: None
+  publishNotReadyAddresses: true
   selector:
-    matchLabels:
-      app: namenode
-  template:
-    metadata:
-      labels:
-        app: namenode
-    spec:
-      containers:
-        - name: namenode
-          image: bde2020/hadoop-namenode:2.0.0-hadoop3.2.1-java8
-          ports:
-            - containerPort: 9870
-            - containerPort: 9000
-          env:
-            - name: CLUSTER_NAME
-              value: "test"
-          envFrom:
-            - configMapRef:
-                name: hadoop-config
-          volumeMounts:
-            - name: hadoop-namenode-storage
-              mountPath: /hadoop/dfs/name
-  volumeClaimTemplates:
-    - metadata:
-        name: hadoop-namenode-storage
-      spec:
-        accessModes: ["ReadWriteOnce"]
-        resources:
-          requests:
-            storage: 1Gi
+    app: namenode
+  ports:
+    - name: web
+      port: 9870
+    - name: rpc
+      port: 9000
 ---
 apiVersion: v1
 kind: Service
 metadata:
   name: namenode
 spec:
+  # Only the active namenode (labelled by ha-labeler)
   selector:
     app: namenode
+    hdfs-ha-state: active
   ports:
     - name: web
       protocol: TCP
@@ -55,3 +143,166 @@ spec:
       protocol: TCP
       port: 9000
       targetPort: 9000
+---
+apiVersion: policy/v1
+kind: PodDisruptionBudget
+metadata:
+  name: namenode
+spec:
+  # Never take both namenodes down on purpose at the same time
+  maxUnavailable: 1
+  selector:
+    matchLabels:
+      app: namenode
+---
+apiVersion: apps/v1
+kind: StatefulSet
+metadata:
+  name: namenode
+spec:
+  # Keep the namespace (the HDFS metadata) when the StatefulSet is deleted or scaled down
+  persistentVolumeClaimRetentionPolicy:
+    whenDeleted: Retain
+    whenScaled: Retain
+  serviceName: namenode-hl
+  replicas: 2
+  # namenode-1 starts after namenode-0 is ready, so it has someone to copy from
+  podManagementPolicy: OrderedReady
+  selector:
+    matchLabels:
+      app: namenode
+  template:
+    metadata:
+      labels:
+        app: namenode
+    spec:
+      serviceAccountName: ha-labeler
+      affinity:
+        # Run the two namenodes on different nodes when there are several
+        podAntiAffinity:
+          preferredDuringSchedulingIgnoredDuringExecution:
+            - weight: 100
+              podAffinityTerm:
+                topologyKey: kubernetes.io/hostname
+                labelSelector:
+                  matchLabels:
+                    app: namenode
+      containers:
+        - name: namenode
+          image: bde2020/hadoop-namenode:2.0.0-hadoop3.2.1-java8
+          # The image's entrypoint writes the config from hadoop-config, then runs this
+          args: ["bash", "/scripts/namenode.sh"]
+          envFrom:
+            - configMapRef:
+                name: hadoop-config
+          env:
+            # Which of the two namenodes this is (namenode-0 or namenode-1)
+            - name: HDFS_CONF_dfs_ha_namenode_id
+              valueFrom:
+                fieldRef:
+                  fieldPath: metadata.name
+          ports:
+            - name: web
+              containerPort: 9870
+            - name: rpc
+              containerPort: 9000
+          # Startup: allow up to 5 minutes to load the filesystem image and edit log
+          # (or to copy them from the other namenode).
+          startupProbe:
+            httpGet:
+              path: /
+              port: web
+            periodSeconds: 10
+            failureThreshold: 30
+          # Liveness: restart the namenode if its web server stops answering.
+          livenessProbe:
+            httpGet:
+              path: /
+              port: web
+            periodSeconds: 20
+            timeoutSeconds: 5
+            failureThreshold: 3
+          # Readiness: the RPC port accepts connections. Both the active and the
+          # standby are ready; which one gets traffic is decided by the label.
+          readinessProbe:
+            tcpSocket:
+              port: rpc
+            periodSeconds: 10
+            failureThreshold: 3
+          volumeMounts:
+            - name: hadoop-namenode-storage
+              mountPath: /hadoop/dfs/name
+            - name: scripts
+              mountPath: /scripts
+        - name: zkfc
+          image: bde2020/hadoop-namenode:2.0.0-hadoop3.2.1-java8
+          args: ["bash", "/scripts/zkfc.sh"]
+          envFrom:
+            - configMapRef:
+                name: hadoop-config
+          env:
+            - name: HDFS_CONF_dfs_ha_namenode_id
+              valueFrom:
+                fieldRef:
+                  fieldPath: metadata.name
+            - name: HADOOP_HEAPSIZE
+              value: "256"
+          ports:
+            - name: zkfc
+              containerPort: 8019
+          # Liveness: restart the failover controller if its RPC port stops answering
+          livenessProbe:
+            tcpSocket:
+              port: zkfc
+            initialDelaySeconds: 60
+            periodSeconds: 20
+            failureThreshold: 3
+          resources:
+            requests:
+              cpu: 20m
+              memory: 256Mi
+            limits:
+              cpu: 500m
+              memory: 512Mi
+          volumeMounts:
+            - name: scripts
+              mountPath: /scripts
+        - name: ha-labeler
+          image: docker.io/curlimages/curl:8.11.1
+          command: ["sh", "/scripts/label-active.sh"]
+          env:
+            - name: POD_NAME
+              valueFrom:
+                fieldRef:
+                  fieldPath: metadata.name
+            - name: POD_NAMESPACE
+              valueFrom:
+                fieldRef:
+                  fieldPath: metadata.namespace
+            # /isActive answers 200 on the active namenode and 405 on the standby
+            - name: CHECK_URL
+              value: http://localhost:9870/isActive
+            - name: LABEL_KEY
+              value: hdfs-ha-state
+          resources:
+            requests:
+              cpu: 5m
+              memory: 16Mi
+            limits:
+              cpu: 100m
+              memory: 32Mi
+          volumeMounts:
+            - name: scripts
+              mountPath: /scripts
+      volumes:
+        - name: scripts
+          configMap:
+            name: hdfs-ha-scripts
+  volumeClaimTemplates:
+    - metadata:
+        name: hadoop-namenode-storage
+      spec:
+        accessModes: ["ReadWriteOnce"]
+        resources:
+          requests:
+            storage: 1Gi

@@ -15,7 +15,7 @@ spec:
           args:
             - spark-submit
             - --master
-            - spark://spark-master-svc:7077
+            - spark://spark-master-0.spark-headless:7077,spark-master-standby-0.spark-master-standby:7077   # both masters (HA); see spark-master-standby.yaml
             - --packages
             - org.apache.spark:spark-avro_2.12:3.5.2
             - --conf

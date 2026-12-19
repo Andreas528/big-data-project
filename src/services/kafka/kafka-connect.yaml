@@ -8,11 +8,14 @@ data:
   CONNECT_REST_PORT: "8083"
   CONNECT_GROUP_ID: "kafka-connect-group-id-01"
   CONNECT_CONFIG_STORAGE_TOPIC: "_connect-configs"
+  # 3 replicas, so the connectors keep running if one broker is lost.
+  # Only used when Connect creates these topics; topic-availability.sh raises
+  # the replication factor of topics that already exist.
   CONNECT_OFFSET_STORAGE_TOPIC: "_connect-offsets"
   CONNECT_STATUS_STORAGE_TOPIC: "_connect-status"
-  CONNECT_CONFIG_STORAGE_REPLICATION_FACTOR: "1"
-  CONNECT_OFFSET_STORAGE_REPLICATION_FACTOR: "1"
-  CONNECT_STATUS_STORAGE_REPLICATION_FACTOR: "1"
+  CONNECT_CONFIG_STORAGE_REPLICATION_FACTOR: "3"
+  CONNECT_OFFSET_STORAGE_REPLICATION_FACTOR: "3"
+  CONNECT_STATUS_STORAGE_REPLICATION_FACTOR: "3"
   CONNECT_PLUGIN_PATH: "/usr/share/java,/usr/share/confluent-hub-components,/data/connect-jars"
   CONNECT_KEY_CONVERTER: "io.confluent.connect.avro.AvroConverter"
   CONNECT_KEY_CONVERTER_SCHEMA_REGISTRY_URL: "http://kafka-schema-registry:8081"
@@ -37,7 +40,11 @@ kind: Deployment
 metadata:
   name: kafka-connect
 spec:
-  replicas: 1
+  # Two workers in the same group (CONNECT_GROUP_ID): if one stops, the other
+  # takes over its connector tasks.
+  # Both mount kafka-connect-pvc (ReadWriteOnce), which only works while they
+  # run on the same node, as on this cluster.
+  replicas: 2
   selector:
     matchLabels:
       app: kafka-connect
@@ -65,6 +72,32 @@ spec:
           volumeMounts:
             - mountPath: "/data/"
               name: kafka-connect-pv-storage
+          ports:
+            - name: rest
+              containerPort: 8083
+          # Startup: give the worker up to 5 minutes to load its plugins and join the group.
+          startupProbe:
+            httpGet:
+              path: /
+              port: rest
+            periodSeconds: 10
+            failureThreshold: 30
+          # Liveness: restart the worker if its REST API stops answering.
+          livenessProbe:
+            httpGet:
+              path: /
+              port: rest
+            periodSeconds: 20
+            timeoutSeconds: 5
+            failureThreshold: 3
+          # Readiness: only send REST requests to a worker that can list the connectors.
+          readinessProbe:
+            httpGet:
+              path: /connectors
+              port: rest
+            periodSeconds: 10
+            timeoutSeconds: 5
+            failureThreshold: 3
           envFrom:
             - configMapRef:
                 name: kafka-connect-config

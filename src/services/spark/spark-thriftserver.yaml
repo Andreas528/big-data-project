@@ -1,0 +1,111 @@
+# Spark Thrift server: a HiveServer2-compatible SQL endpoint that runs queries
+# on the Spark cluster. The report service queries it (HIVE_HOST=spark-thriftserver).
+# Exported from the cluster, where it was deployed without a file in the repo;
+# the only change is --master, which now lists both Spark masters (HA).
+# Apply with: kubectl apply -f spark-thriftserver.yaml
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  labels:
+    app: spark-thriftserver
+  name: spark-thriftserver
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: spark-thriftserver
+  template:
+    metadata:
+      labels:
+        app: spark-thriftserver
+    spec:
+      containers:
+      - args:
+        - /opt/bitnami/spark/bin/spark-submit
+        - --class
+        - org.apache.spark.sql.hive.thriftserver.HiveThriftServer2
+        - --name
+        - spark-thriftserver
+        - --master
+        - spark://spark-master-0.spark-headless:7077,spark-master-standby-0.spark-master-standby:7077
+        - --conf
+        - spark.jars.ivy=/tmp/.ivy2
+        - --conf
+        - spark.driver.host=$(POD_IP)
+        - --conf
+        - spark.driver.bindAddress=0.0.0.0
+        - --conf
+        - spark.cores.max=2
+        - --conf
+        - spark.executor.cores=1
+        - --conf
+        - spark.executor.memory=1g
+        - --driver-memory
+        - 1g
+        - --conf
+        - spark.sql.catalogImplementation=hive
+        - --conf
+        - spark.sql.warehouse.dir=/user/hive/warehouse
+        - --conf
+        - spark.hadoop.fs.defaultFS=hdfs://namenode:9000
+        - --conf
+        - spark.hadoop.hive.metastore.uris=thrift://hive-metastore:9083
+        - --conf
+        - spark.hadoop.mapreduce.input.fileinputformat.input.dir.recursive=true
+        - --conf
+        - spark.hadoop.hive.mapred.supports.subdirectories=true
+        - --hiveconf
+        - hive.server2.thrift.port=10000
+        - --hiveconf
+        - hive.server2.thrift.bind.host=0.0.0.0
+        - --hiveconf
+        - hive.server2.enable.doAs=false
+        - spark-internal
+        env:
+        - name: POD_IP
+          valueFrom:
+            fieldRef:
+              fieldPath: status.podIP
+        image: bitnamilegacy/spark:3.5.2-debian-12-r1
+        imagePullPolicy: IfNotPresent
+        livenessProbe:
+          initialDelaySeconds: 90
+          periodSeconds: 20
+          tcpSocket:
+            port: 10000
+        name: thriftserver
+        ports:
+        - containerPort: 10000
+          name: thrift
+        - containerPort: 4040
+          name: ui
+        readinessProbe:
+          initialDelaySeconds: 20
+          periodSeconds: 10
+          tcpSocket:
+            port: 10000
+        resources:
+          limits:
+            memory: 2Gi
+          requests:
+            cpu: 250m
+            memory: 1Gi
+
+---
+apiVersion: v1
+kind: Service
+metadata:
+  labels:
+    app: spark-thriftserver
+  name: spark-thriftserver
+spec:
+  ports:
+  - name: thrift
+    port: 10000
+    targetPort: 10000
+  - name: ui
+    port: 4040
+    targetPort: 4040
+  selector:
+    app: spark-thriftserver

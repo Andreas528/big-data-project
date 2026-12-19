@@ -200,6 +200,24 @@ spec:
           ports:
             - containerPort: 9083
               name: thrift
+          # Startup: the entrypoint checks (and on first run creates) the schema in
+          # PostgreSQL before starting, so allow up to 5 minutes.
+          startupProbe:
+            tcpSocket:
+              port: thrift
+            periodSeconds: 10
+            failureThreshold: 30
+          # Liveness: restart the metastore if its Thrift port stops accepting connections.
+          livenessProbe:
+            tcpSocket:
+              port: thrift
+            periodSeconds: 20
+            failureThreshold: 3
+          readinessProbe:
+            tcpSocket:
+              port: thrift
+            periodSeconds: 10
+            failureThreshold: 3
           volumeMounts:
             - name: hive-config
               mountPath: /opt/apache-hive-metastore-3.1.2-bin/conf

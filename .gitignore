@@ -1,2 +1,5 @@
 .DS_Store
 .idea
+
+# HDFS namenode metadata backups made by src/services/hdfs/ha-migrate.sh
+namenode-backup-*.tar.gz

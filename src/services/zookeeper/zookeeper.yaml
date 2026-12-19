@@ -1,0 +1,155 @@
+# ZooKeeper: a 3-server ensemble that HDFS and Spark use to agree on which
+# namenode / Spark master is active (leader election).
+#
+#   HDFS:  the ZKFailoverController next to each namenode holds a lock in
+#          /hadoop-ha/hdfscluster; whoever holds it is the active namenode.
+#   Spark: the masters keep their recovery state in /spark and elect a leader.
+#
+# 3 servers tolerate the loss of 1 (a majority, 2 of 3, must be up).
+# Apply with: kubectl apply -f zookeeper.yaml
+apiVersion: v1
+kind: Service
+metadata:
+  name: zookeeper-hl
+  labels:
+    app: zookeeper
+spec:
+  # Headless: gives each server a stable name (zookeeper-0.zookeeper-hl, ...)
+  clusterIP: None
+  # The servers must find each other before any of them is ready
+  publishNotReadyAddresses: true
+  selector:
+    app: zookeeper
+  ports:
+    - name: client
+      port: 2181
+    - name: quorum
+      port: 2888
+    - name: election
+      port: 3888
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: zookeeper
+  labels:
+    app: zookeeper
+spec:
+  # What clients connect to: any server that is ready
+  selector:
+    app: zookeeper
+  ports:
+    - name: client
+      port: 2181
+      targetPort: client
+---
+apiVersion: policy/v1
+kind: PodDisruptionBudget
+metadata:
+  name: zookeeper
+spec:
+  # Voluntary disruptions (drains, upgrades) may only take down 1 server at a time
+  maxUnavailable: 1
+  selector:
+    matchLabels:
+      app: zookeeper
+---
+apiVersion: apps/v1
+kind: StatefulSet
+metadata:
+  name: zookeeper
+spec:
+  serviceName: zookeeper-hl
+  replicas: 3
+  # Start all servers at once: one server alone can't form a quorum, so it
+  # never becomes ready, and OrderedReady would wait for it forever.
+  podManagementPolicy: Parallel
+  selector:
+    matchLabels:
+      app: zookeeper
+  template:
+    metadata:
+      labels:
+        app: zookeeper
+    spec:
+      affinity:
+        # Spread the servers over nodes when there are several
+        podAntiAffinity:
+          preferredDuringSchedulingIgnoredDuringExecution:
+            - weight: 100
+              podAffinityTerm:
+                topologyKey: kubernetes.io/hostname
+                labelSelector:
+                  matchLabels:
+                    app: zookeeper
+      containers:
+        - name: zookeeper
+          image: docker.io/library/zookeeper:3.9.3
+          # The server id (1, 2, 3) comes from the pod's ordinal (zookeeper-0 -> 1)
+          command:
+            - bash
+            - -c
+            - export ZOO_MY_ID=$(( ${HOSTNAME##*-} + 1 )) && exec /docker-entrypoint.sh zkServer.sh start-foreground
+          env:
+            - name: ZOO_SERVERS
+              value: >-
+                server.1=zookeeper-0.zookeeper-hl:2888:3888;2181
+                server.2=zookeeper-1.zookeeper-hl:2888:3888;2181
+                server.3=zookeeper-2.zookeeper-hl:2888:3888;2181
+            # Listen on the pod IP even when the own name doesn't resolve yet
+            - name: ZOO_CFG_EXTRA
+              value: "quorumListenOnAllIPs=true"
+            - name: ZOO_4LW_COMMANDS_WHITELIST
+              value: "ruok,srvr,mntr"
+            - name: ZOO_STANDALONE_ENABLED
+              value: "false"
+            - name: JVMFLAGS
+              value: "-Xmx256m"
+          ports:
+            - name: client
+              containerPort: 2181
+            - name: quorum
+              containerPort: 2888
+            - name: election
+              containerPort: 3888
+          # Liveness: restart a server whose client port stops accepting connections
+          livenessProbe:
+            tcpSocket:
+              port: client
+            initialDelaySeconds: 30
+            periodSeconds: 20
+            failureThreshold: 3
+          # Readiness: only send clients to a server that is part of a working quorum
+          readinessProbe:
+            exec:
+              command: ["bash", "-c", "zkServer.sh status 2>/dev/null | grep -qE 'Mode: (leader|follower)'"]
+            periodSeconds: 15
+            timeoutSeconds: 10
+            failureThreshold: 3
+          resources:
+            requests:
+              cpu: 50m
+              memory: 256Mi
+            limits:
+              cpu: 500m
+              memory: 512Mi
+          volumeMounts:
+            - name: data
+              mountPath: /data
+            - name: datalog
+              mountPath: /datalog
+  volumeClaimTemplates:
+    - metadata:
+        name: data
+      spec:
+        accessModes: ["ReadWriteOnce"]
+        resources:
+          requests:
+            storage: 1Gi
+    - metadata:
+        name: datalog
+      spec:
+        accessModes: ["ReadWriteOnce"]
+        resources:
+          requests:
+            storage: 1Gi

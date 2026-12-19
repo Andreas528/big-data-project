@@ -1,0 +1,112 @@
+# JournalNodes: keep the shared HDFS edit log for the two namenodes.
+# The active namenode writes every change to all three; a write counts once 2
+# of 3 have it, so one JournalNode can be lost. The standby namenode reads the
+# log from here to stay up to date.
+# Apply before namenode.yaml: kubectl apply -f journalnodes.yaml
+apiVersion: v1
+kind: Service
+metadata:
+  name: journalnode
+  labels:
+    app: journalnode
+spec:
+  # Headless: gives each JournalNode a stable name (journalnode-0.journalnode, ...)
+  clusterIP: None
+  publishNotReadyAddresses: true
+  selector:
+    app: journalnode
+  ports:
+    - name: rpc
+      port: 8485
+    - name: http
+      port: 8480
+---
+apiVersion: policy/v1
+kind: PodDisruptionBudget
+metadata:
+  name: journalnode
+spec:
+  maxUnavailable: 1
+  selector:
+    matchLabels:
+      app: journalnode
+---
+apiVersion: apps/v1
+kind: StatefulSet
+metadata:
+  name: journalnode
+spec:
+  serviceName: journalnode
+  replicas: 3
+  podManagementPolicy: Parallel
+  persistentVolumeClaimRetentionPolicy:
+    whenDeleted: Retain
+    whenScaled: Retain
+  selector:
+    matchLabels:
+      app: journalnode
+  template:
+    metadata:
+      labels:
+        app: journalnode
+    spec:
+      affinity:
+        podAntiAffinity:
+          preferredDuringSchedulingIgnoredDuringExecution:
+            - weight: 100
+              podAffinityTerm:
+                topologyKey: kubernetes.io/hostname
+                labelSelector:
+                  matchLabels:
+                    app: journalnode
+      containers:
+        - name: journalnode
+          # Same image as the namenode; its entrypoint writes the config from hadoop-config
+          image: bde2020/hadoop-namenode:2.0.0-hadoop3.2.1-java8
+          args: ["hdfs", "journalnode"]
+          envFrom:
+            - configMapRef:
+                name: hadoop-config
+          env:
+            - name: HADOOP_HEAPSIZE
+              value: "256"
+          ports:
+            - name: rpc
+              containerPort: 8485
+            - name: http
+              containerPort: 8480
+          startupProbe:
+            tcpSocket:
+              port: rpc
+            periodSeconds: 10
+            failureThreshold: 30
+          livenessProbe:
+            httpGet:
+              path: /
+              port: http
+            periodSeconds: 20
+            timeoutSeconds: 5
+            failureThreshold: 3
+          readinessProbe:
+            tcpSocket:
+              port: rpc
+            periodSeconds: 10
+            failureThreshold: 3
+          resources:
+            requests:
+              cpu: 50m
+              memory: 256Mi
+            limits:
+              cpu: 500m
+              memory: 768Mi
+          volumeMounts:
+            - name: journal
+              mountPath: /hadoop/dfs/journal
+  volumeClaimTemplates:
+    - metadata:
+        name: journal
+      spec:
+        accessModes: ["ReadWriteOnce"]
+        resources:
+          requests:
+            storage: 1Gi
