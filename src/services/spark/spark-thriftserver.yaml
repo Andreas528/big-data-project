@@ -1,7 +1,12 @@
 # Spark Thrift server: a HiveServer2-compatible SQL endpoint that runs queries
 # on the Spark cluster. The report service queries it (HIVE_HOST=spark-thriftserver).
 # Exported from the cluster, where it was deployed without a file in the repo;
-# the only change is --master, which now lists both Spark masters (HA).
+# Changes since: --master lists both Spark masters (HA), and spark-avro is loaded,
+# so the report can read just the newest date folders of /processed as an Avro
+# source instead of scanning the whole crime_prediction table.
+# spark-avro must be on the driver's classpath from JVM start (--driver-class-path):
+# with --packages the Thrift server's query sessions can't find the "avro" source.
+# The init container downloads it (and its xz dependency) from Maven Central.
 # Apply with: kubectl apply -f spark-thriftserver.yaml
 ---
 apiVersion: apps/v1
@@ -29,6 +34,10 @@ spec:
         - spark-thriftserver
         - --master
         - spark://spark-master-0.spark-headless:7077,spark-master-standby-0.spark-master-standby:7077
+        - --driver-class-path
+        - /opt/extra-jars/spark-avro_2.12-3.5.2.jar:/opt/extra-jars/xz-1.9.jar
+        - --jars
+        - /opt/extra-jars/spark-avro_2.12-3.5.2.jar,/opt/extra-jars/xz-1.9.jar
         - --conf
         - spark.jars.ivy=/tmp/.ivy2
         - --conf
@@ -75,6 +84,9 @@ spec:
           tcpSocket:
             port: 10000
         name: thriftserver
+        volumeMounts:
+        - name: extra-jars
+          mountPath: /opt/extra-jars
         ports:
         - containerPort: 10000
           name: thrift
@@ -91,6 +103,22 @@ spec:
           requests:
             cpu: 250m
             memory: 1Gi
+      initContainers:
+      - name: download-jars
+        image: curlimages/curl:8.11.1
+        command: ["sh", "-c"]
+        args:
+        - >-
+          cd /opt/extra-jars &&
+          curl -fsSLO https://repo1.maven.org/maven2/org/apache/spark/spark-avro_2.12/3.5.2/spark-avro_2.12-3.5.2.jar &&
+          curl -fsSLO https://repo1.maven.org/maven2/org/tukaani/xz/1.9/xz-1.9.jar &&
+          ls -l
+        volumeMounts:
+        - name: extra-jars
+          mountPath: /opt/extra-jars
+      volumes:
+      - name: extra-jars
+        emptyDir: {}
 
 ---
 apiVersion: v1

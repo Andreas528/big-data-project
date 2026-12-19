@@ -16,13 +16,13 @@ spec:
     spec:
       containers:
         - name: report
-          image: docker.io/mikkelgrove/crime-report:1.0.5
+          image: docker.io/ekjaer/crime-report:1.0.6
           ports:
             - name: http
               containerPort: 8000
           env:
             - name: HIVE_HOST
-              value: hiveserver2
+              value: spark-thriftserver
             - name: HIVE_PORT
               value: "10000"
             - name: HIVE_DATABASE
